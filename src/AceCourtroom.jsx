@@ -1,1578 +1,1593 @@
-// Name: AceCourtroom_21.jsx
-import React, { useState, useRef, useEffect } from "react";
-import TypeIt from "typeit-react";
+import React, { useState, useEffect, useRef } from "react";
 import { Howl } from "howler";
 
-// Audio setup
+// --- AUDIO ENGINE ---
 const blipSound = new Howl({
   src: ["https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3"],
-  volume: 0.2,
+  volume: 0.18,
 });
 
 const selectSound = new Howl({
   src: ["https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"],
-  volume: 0.4,
+  volume: 0.35,
 });
 
-// Interactive skill nodes mapped to percentage coordinates on .//floor_plan.png
-const mapNodes = [
+// --- CERTIFICATE EXHIBITS (CAROUSEL IN INSPECT MODAL) ---
+const CERT_EXHIBITS = [
   {
-    id: "c",
-    name: "C Language",
-    top: "18%",
-    left: "21%",
-    description: "Low-level memory management, pointers, system calls, and core C programming fundamentals.",
-    dialogue: [
-      "OBJECTION! Look at the top-left chamber!",
-      "C fundamentals and low-level system understanding form the bedrock of my code!",
-      "Pointers and manual memory management hold no secrets here!"
-    ],
-    dialogueSprites: ["serious", "normal", "smiling"]
+    id: "apex",
+    label: "ApexPlanet Certificate",
+    exhibitTag: "OFFICE WALL EXHIBIT // ID: APSPL2526054",
+    title: "ApexPlanet Software Pvt. Ltd. — Certificate",
+    image: "/Evidence/apexcert.webp",
+    link: "https://apexplanet.in/internship/verify/certificate/validate/APSPL2526054",
+    linkLabel: "Open",
   },
   {
-    id: "github",
-    name: "GitHub & Git",
-    top: "27%",
-    left: "41%",
-    description: "Version control, feature branching, code review workflows, and automated deployments.",
-    dialogue: [
-      "TAKE THAT! Located right in the upper corridor!",
-      "Version control tracks every commit and feature branch systematically!"
-    ],
-    dialogueSprites: ["serious", "normal"]
+    id: "voc",
+    label: "VaultofCodes Certificate",
+    exhibitTag: "OFFICE WALL EXHIBIT // VAULTOFCODES",
+    title: "VaultofCodes — Web Development Certificate",
+    image: "/Evidence/voccert.webp",
+    link: "https://lnkd.in/p/gk48MC-q",
+    linkLabel: "Open",
   },
-  {
-    id: "java",
-    name: "Java",
-    top: "27%",
-    left: "70%",
-    description: "Object-oriented design patterns, backend application development, and robust data structures.",
-    dialogue: [
-      "HOLD IT! That large eastern court hall proves strong Object-Oriented Programming!",
-      "Java logic provides robust, enterprise-grade stability."
-    ],
-    dialogueSprites: ["normal", "smiling"]
-  },
-  {
-    id: "godot",
-    name: "Game Development / Godot",
-    top: "16%",
-    left: "91%",
-    description: "3D scene tree structures, gameplay mechanics, input systems, and interactive logic.",
-    dialogue: [
-      "TAKE THAT! The top-right room houses game mechanics and custom script logic!",
-      "Interactive real-time systems are fully operational here!"
-    ],
-    dialogueSprites: ["smiling", "normal"]
-  },
-  {
-    id: "python",
-    name: "Python",
-    top: "52%",
-    left: "24%",
-    description: "Scripting efficiency, automated bots, data manipulation, and algorithmic problem solving.",
-    dialogue: [
-      "OBJECTION! The primary western wing is reserved for Python automation!",
-      "From bot development to algorithmic efficiency, Python handles it seamlessly."
-    ],
-    dialogueSprites: ["normal", "smiling"]
-  },
-  {
-    id: "flowchart",
-    name: "System Architecture",
-    top: "68%",
-    left: "50%",
-    description: "Data flow planning, component hierarchy design, and algorithm diagramming.",
-    dialogue: [
-      "LOOK AT THIS! The central atrium maps system architecture!",
-      "Clear flow diagrams and structured application hierarchy keep everything organized."
-    ],
-    dialogueSprites: ["serious", "normal"]
-  },
-  {
-    id: "js",
-    name: "JavaScript",
-    top: "86%",
-    left: "11%",
-    description: "Modern ES6+ syntax, asynchronous JS, event loop handling, and web standards.",
-    dialogue: [
-      "TAKE THAT! Modern web applications start right here!",
-      "Dynamic JavaScript DOM manipulation and async execution keep pages responsive."
-    ],
-    dialogueSprites: ["normal", "smiling"]
-  },
-  {
-    id: "next",
-    name: "Next.js",
-    top: "86%",
-    left: "21%",
-    description: "Server-side rendering (SSR), static site generation (SSG), and production web frameworking.",
-    dialogue: [
-      "OBJECTION! Full-stack web routing is handled right here in Next.js!",
-      "Server-side rendering guarantees maximum performance and SEO readiness!"
-    ],
-    dialogueSprites: ["serious", "smiling"]
-  },
-  {
-    id: "react",
-    name: "React",
-    top: "86%",
-    left: "33%",
-    description: "Component-driven UI, state management hooks, and dynamic single-page applications.",
-    dialogue: [
-      "TAKE THAT! The React sector manages component lifecycles!",
-      "Props flow and state-driven UI rendering keep interfaces completely fluid."
-    ],
-    dialogueSprites: ["smiling", "normal"]
-  },
-  {
-    id: "ts",
-    name: "TypeScript",
-    top: "82%",
-    left: "67%",
-    description: "Static typing, interface contracts, compile-time bug prevention, and scalable codebases.",
-    dialogue: [
-      "HOLD IT! Strong typing and static analysis eliminate runtime contradictions!",
-      "Bugs are caught long before code ever hits production."
-    ],
-    dialogueSprites: ["serious", "normal"]
-  },
-  {
-    id: "sql",
-    name: "SQL & Databases",
-    top: "82%",
-    left: "91%",
-    description: "Relational database schema design, structured query optimization, and data persistence.",
-    dialogue: [
-      "TAKE THAT! Structured database queries secure the entire backend infrastructure!",
-      "Relational schemas ensure data integrity and persistence."
-    ],
-    dialogueSprites: ["serious", "smiling"]
-  }
 ];
 
-// Testimony statements for Cross-Examination Mode with assigned witness sprite expressions per line
-const testimonyStatements = [
-  {
-    id: 1,
-    statement: "Statement 1: 'The developer claims that front-end interface logic has no impact on backend scalability.'",
-    pressDialogue: [
-      "HOLD IT! Front-end efficiency directly reduces payload size and API call frequencies!",
-      "Optimized clients prevent server overload during peak demand!"
-    ],
-    witnessResponse: [
-      "Hmph! That's just standard optimization talk. It proves nothing about my backend claims!"
-    ],
-    witnessResponseSprites: ["mocking"],
-    correctWitnessReaction: [
-      "Urgh! N-no way... A streamlined client payload actually protects the server?!",
-      "My entire architectural argument is falling apart!"
-    ],
-    correctWitnessSprites: ["shocked", "frustrated"],
-    wrongWitnessReaction: [
-      "Ha! What a joke! That piece of evidence has absolutely nothing to do with API payloads or scalability!",
-      "Are you just guessing blindly now, defense?"
-    ],
-    wrongWitnessSprites: ["mocking", "smiling"],
-    contradictoryItem: "badge"
+// --- WALL CERTIFICATE PLACEMENTS ---
+const APEX_CERT_WALL = {
+  id: "apex_cert",
+  label: "ApexPlanet Certificate",
+  image: "/Evidence/cert.webp",
+  style: {
+    left: "81.4%",
+    top: "35.5%",
+    width: "5.6%",
+    height: "28%",
   },
-  {
-    id: 2,
-    statement: "Statement 2: 'All developer skillsets and room assignments on the floor plan are purely random without architectural layout.'",
-    pressDialogue: [
-      "HOLD IT! Look closely at the spatial arrangement!",
-      "Low-level C, algorithms, and web frameworks are mapped systematically across the blueprint!"
-    ],
-    witnessResponse: [
-      "W-what?! You actually inspected the layout? ...That was just a placeholder hypothesis!"
-    ],
-    witnessResponseSprites: ["shocked"],
-    correctWitnessReaction: [
-      "Grrah! You spotted the structured zones on the blueprint!",
-      "Every single room allocation was mathematically calculated!"
-    ],
-    correctWitnessSprites: ["frustrated", "serious"],
-    wrongWitnessReaction: [
-      "Bwahaha! You think *that* evidence disproves my random placement theory?",
-      "Try looking at the actual blueprint, counselor!"
-    ],
-    wrongWitnessSprites: ["mocking", "normal"],
-    contradictoryItem: "floor_plan"
+  evidence: {
+    id: "apex_cert",
+    title: "ApexPlanet Internship Certificate",
+    image: "/Evidence/apexcert.webp",
+    fallbackIcon: "📜",
+    summary:
+      "Certificate of Completion for the virtual internship in Web Developer in PHP & MySQL at ApexPlanet Software Pvt. Ltd. (Jan 1 – Feb 14, 2026).",
+    specs: "ID: APSPL2526054\nStack: PHP • MySQL • Web Development",
+    isCertModalTrigger: true,
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "That's the framed ApexPlanet Software certificate hanging right on the office wall." },
+      { speaker: "Phoenix", sprite: "normal", text: "Covers PHP & MySQL web development from January 1 to February 14, 2026 (ID: APSPL2526054)." }
+    ]
   },
-  {
-    id: 3,
-    statement: "Statement 3: 'This courtroom portfolio is merely a static web page with zero interactive React state or audio sync.'",
-    pressDialogue: [
-      "HOLD IT! TypeIt-React, Howler audio triggers, and custom state machines are actively running right now!",
-      "This entire experience is dynamic from top to bottom!"
-    ],
-    witnessResponse: [
-      "Tch! You caught me! The component architecture is completely operational!"
-    ],
-    witnessResponseSprites: ["serious"],
-    correctWitnessReaction: [
-      "Aieee! The component states, typewriters, and audio handlers have exposed me completely!",
-      "It really is a fully dynamic interactive portfolio!"
-    ],
-    correctWitnessSprites: ["shocked", "frustrated"],
-    wrongWitnessReaction: [
-      "Nice try, but that evidence doesn't prove anything about our React components or audio state!",
-      "You'll need a better argument than that!"
-    ],
-    wrongWitnessSprites: ["mocking", "normal"],
-    contradictoryItem: "thinker"
-  }
-];
-
-// Evidence & Skills Data
-const evidenceData = {
-  evidence: [
-    {
-      id: "badge",
-      title: "Programmer's Badge",
-      image: "/Evidence/badge.png",
-      description: "My prized programmer's badge. It proves my credentials as a dedicated software and full-stack developer.",
-      details: "Certified: Full-Stack & Systems Development\nStack: React, Node.js, C, Python, Java",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Take a look at this programmer's badge!",
-        "It proves my technical competence across multiple core engineering domains!",
-        "Without it, I wouldn't even be standing at this defense bench!"
-      ],
-      dialogueSprites: ["smiling", "normal", "serious"]
-    },
-    {
-      id: "floor_plan",
-      title: "Skill Map",
-      icon: "🗺️",
-      image: "/Evidence/map.png",
-      description: "Architectural blueprint mapping technical core competencies across low-level logic, backend systems, and frontend frameworks.",
-      details: "Location: Courtroom Headquarters\nKey Areas: Low-Level, Game Logic, Web Stack, Databases",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Look closely at this skill map!",
-        "Click any room or icon on the blueprint to inspect its technical details!",
-        "Every single sector represents a core engineering domain."
-      ],
-      dialogueSprites: ["serious", "normal", "smiling"]
-    },
-    {
-      id: "thinker",
-      title: "Ace Portfolio",
-      image: "/Evidence/badge.png",
-      description: "Interactive portfolio modeled after retro courtroom visual novels with custom dialogue engine.",
-      details: "Engine: React + TypeIt + Howler.js\nDesign: Pixel-inspired UI",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Notice the attention to detail!",
-        "This dynamic courtroom portfolio is powered by React, custom typewriter logic, and Howler audio sync!"
-      ],
-      dialogueSprites: ["smiling", "normal"]
-    },
-    {
-      id: "research_paper",
-      title: "Research Paper",
-      icon: "📄",
-      image: "/Evidence/paper.png",
-      description: "Comprehensive technical research documentation covering algorithms and advanced system design principles.",
-      details: "Topic: Advanced Systems & Algorithmic Optimization\nStatus: Published & Verified",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Behold this research paper!",
-        "It details advanced computational strategies and rigorous data analysis."
-      ],
-      dialogueSprites: ["serious", "normal"]
-    },
-    {
-      id: "undertale_game",
-      title: "Undertale: Last Hope",
-      icon: "⚔️",
-      image: "/Evidence/badge.png",
-      description: "A fan-made sequel to Undertale Underdevelopment featuring custom battle mechanics and script logic.",
-      details: "Project: Undertale: Last Hope\nEngine: Godot / Custom\nStatus: Active Development",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Behold! 'Undertale: Last Hope'!",
-        "A fan-made sequel crafted with custom mechanics and heartfelt dedication!"
-      ],
-      dialogueSprites: ["smiling", "normal"]
-    },
-    {
-      id: "japanese_cert",
-      title: "Japanese Proficiency Certificate",
-      icon: "🇯🇵",
-      image: "/Evidence/certificate.png",
-      description: "Official certification recognizing structured language acquisition, vocabulary, kanji, and grammar study.",
-      details: "Certification: JLPT N5 Certification\nFocus: Grammar, Kanji, Vocabulary, Basic Conversational Level",
-      viewUrl: "/Files/JLPT N5 Certificate.pdf",
-      dialogue: [
-        "Examine this certification!",
-        "Rigorous language study, kanji mastery, and structured grammar practice are fully accounted for here."
-      ],
-      dialogueSprites: ["normal", "smiling"]
-    },
-    {
-      id: "cross_exam_doc",
-      title: "Witness Testimony",
-      icon: "⚖️",
-      image: "/Evidence/testimony.png",
-      description: "Official witness statement transcript. Click the CHECK button while selecting this item to begin Cross-Examination mode.",
-      details: "Document ID: WIT-2026\nStatus: Ready for Cross-Examination",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Cross-examination document presented!",
-        "We are now entering Cross-Examination mode.",
-        "Review statements and present contradictory evidence to expose the truth!"
-      ],
-      dialogueSprites: ["serious", "normal", "mocking"],
-      triggersCrossExam: true
-    },
-    null
-  ],
-  skills: [
-    {
-      id: "react",
-      title: "React & Modern Frontend",
-      icon: "REACT",
-      description: "Proficient in building interactive single-page applications with clean component architecture and hooks.",
-      details: "Core: React, JavaScript (ES6+), JSX\nStyling: Tailwind CSS, CSS Modules",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "React is my primary frontend weapon!",
-        "I structure component states and dynamic interfaces with absolute precision."
-      ],
-      dialogueSprites: ["smiling", "normal"]
-    },
-    {
-      id: "node",
-      title: "Node.js & Express API",
-      icon: "NODE",
-      description: "Experienced in constructing RESTful backend services, routing, and database integrations.",
-      details: "Backend: Express, Node.js\nDatabase: MongoDB / Mongoose",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Backend architecture is all about stability!",
-        "I build reliable Express REST APIs and asynchronous pipeline logic."
-      ],
-      dialogueSprites: ["serious", "normal"]
-    },
-    {
-      id: "tools",
-      title: "Developer Tooling",
-      icon: "TOOL",
-      description: "Daily workflow tools and version control systems for production deployment.",
-      details: "Tools: Git, GitHub, VS Code, Postman\nDeployment: Vercel, GitHub Pages",
-      viewUrl: "https://github.com",
-      dialogue: [
-        "Clean version control and efficient developer tooling keep production bugs to a minimum!"
-      ],
-      dialogueSprites: ["normal", "smiling"]
-    },
-    null, null, null, null, null
+  dialogue: [
+    { speaker: "Phoenix", sprite: "smiling", text: "Aha—you spotted the framed ApexPlanet internship certificate on the wall!" },
+    { speaker: "Phoenix", sprite: "normal", text: "I've added it to the Court Record. Click it again anytime to inspect it up close." }
   ]
 };
 
-// HELPER TO RENDER ITEM ICON OR IMAGE
-function RenderItemMedia({ item, sizeClass = "w-8 h-8", textFallback = "❓" }) {
-  if (item?.image) {
+const JAP_CERT_WALL = {
+  id: "jap_cert_wall",
+  label: "JLPT N5 Certificate",
+  image: "/Evidence/jap_cer_wall.webp",
+  style: {
+    left: "32.0%",
+    top: "30%",
+    width: "6.4%",
+    height: "18.8%",
+  },
+  evidence: {
+    id: "jap_cert_wall",
+    title: "JLPT N5 Japanese Proficiency Certificate",
+    image: "/Evidence/jap_cer_wall.webp",
+    fallbackIcon: "🇯🇵",
+    summary:
+      "Framed JLPT N5 certificate mounted in the bookshelf recess beside the office plant.",
+    specs: "Level: JLPT N5\nLocation: Bookshelf Alcove Wall",
+    link: "/Files/JLPT N5 Certificate.pdf",
+    linkLabel: "Certificate",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "That framed N5 certificate fits right into the bookshelf recess." }
+    ]
+  },
+  dialogue: [
+    { speaker: "Phoenix", sprite: "smiling", text: "You found the framed JLPT N5 certificate tucked beside the plant." },
+    { speaker: "Phoenix", sprite: "normal", text: "I've logged it into the Court Record so you can revisit it anytime." }
+  ]
+};
+
+// --- BACKGROUND INTERACTIVE OBJECTS ---
+const OFFICE_OBJECTS = [
+  {
+    id: "office_typewriter",
+    label: "Typewriter & Side Desk",
+    style: { left: "11.5%", top: "53%", width: "9.5%", height: "18%" },
+    addToCourtRecord: true,
+    evidence: {
+      id: "office_typewriter",
+      title: "Vintage Desk Typewriter",
+      image: "/Evidence/paper.png",
+      fallbackIcon: "⌨️",
+      summary: "Found on the left alcove desk. A reminder that clean documentation and structured specs outlast trends.",
+      specs: "Origin: Wright & Co. Side Alcove\nNote: Drafts, Architecture Notes & Changelogs",
+      link: "https://github.com",
+      linkLabel: "Notes",
+      inspectDialogue: [
+        { speaker: "Phoenix", sprite: "normal", text: "Old-school keys, same rule as modern code: every line should have a clear purpose." }
+      ]
+    },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "That typewriter on the side desk has seen plenty of late-night drafts." },
+      { speaker: "Phoenix", sprite: "smiling", text: "I've logged it in the Court Record—check it anytime if you want to see how I structure specs." }
+    ]
+  },
+  {
+    id: "bookshelves",
+    label: "Case Law & Systems Shelves",
+    style: { left: "26.5%", top: "22%", width: "5.2%", height: "54%" },
+    addToCourtRecord: false,
+    dialogue: [
+      { speaker: "Phoenix", sprite: "serious", text: "Operating systems, networking, databases, and state machines—half of engineering is knowing where to look." }
+    ]
+  },
+  {
+    id: "office_lamp",
+    label: "Desk Lamp & Rotary Phone",
+    style: { left: "48.5%", top: "48%", width: "11.5%", height: "17%" },
+    addToCourtRecord: true,
+    evidence: {
+      id: "office_lamp",
+      title: "Green Banker's Lamp",
+      image: "/Evidence/badge.png",
+      fallbackIcon: "🏮",
+      summary: "Illuminates the main desk during long debugging sessions and late-evening builds.",
+      specs: "Origin: Center Desk\nStatus: Active • Zero-Downtime Focus",
+      link: "https://github.com",
+      linkLabel: "GitHub",
+      inspectDialogue: [
+        { speaker: "Phoenix", sprite: "smiling", text: "Nothing beats a green lamp when you're tracking down an off-by-one bug at midnight." }
+      ]
+    },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "The rotary phone hasn't rung all morning, which means production is behaving... for now." },
+      { speaker: "Phoenix", sprite: "smiling", text: "I added the desk lamp to the Court Record too." }
+    ]
+  },
+  {
+    id: "office_certificates",
+    label: "Framed Credentials",
+    style: { left: "82.2%", top: "29%", width: "5.2%", height: "27%" },
+    addToCourtRecord: true,
+    evidence: {
+      id: "office_certificates",
+      title: "Framed Office Credentials",
+      image: "/Evidence/certificate.png",
+      fallbackIcon: "📜",
+      summary: "Mounted near the entryway: proof of coursework, JLPT study milestones, and consistent engineering reps.",
+      specs: "Origin: Entryway Wall\nMilestones: NPTEL OS • JLPT N5/N4 Track",
+      link: "/Files/JLPT N5 Certificate.pdf",
+      linkLabel: "Certificate",
+      inspectDialogue: [
+        { speaker: "Phoenix", sprite: "smiling", text: "Credentials open the door, and shipped projects keep you in the room." }
+      ]
+    },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Those two frames by the door track my study milestones—including Japanese and systems coursework." },
+      { speaker: "Phoenix", sprite: "smiling", text: "They're now in the Court Record under Evidence." }
+    ]
+  },
+  {
+    id: "corkboard_files",
+    label: "Corkboard & Case Stacks",
+    style: { left: "92.2%", top: "55%", width: "7.5%", height: "25%" },
+    addToCourtRecord: false,
+    dialogue: [
+      { speaker: "Phoenix", sprite: "serious", text: "Stacks of case binders and pinned notes. Every project starts as a messy board before it ships." }
+    ]
+  }
+];
+
+// --- PORTFOLIO DATA ---
+const BASE_EVIDENCE_ITEMS = [
+  {
+    id: "badge",
+    title: "Programmer's Badge",
+    image: "/Evidence/badge.png",
+    fallbackIcon: "🏅",
+    summary: "My prized programmer's badge. It proves my credentials as a dedicated software and full-stack developer.",
+    specs: "Certified: Full-Stack & Systems Development\nStack: React, Node.js, C, Python, Java",
+    link: "https://github.com",
+    linkLabel: "GitHub",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "Take a look at this programmer's badge!" },
+      { speaker: "Phoenix", sprite: "normal", text: "It proves my technical competence across full-stack web apps, low-level logic, and interactive systems." }
+    ]
+  },
+  {
+    id: "ace_portfolio",
+    title: "Ace Courtroom Engine",
+    image: "/Evidence/badge.png",
+    fallbackIcon: "⚖️",
+    summary: "Interactive courtroom visual novel portfolio built with React, Tailwind CSS, and state-driven dialogue.",
+    specs: "Engine: React + TypeScript + Howler Audio\nDesign: Single-Screen Stage",
+    link: "https://github.com",
+    linkLabel: "Source",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Every dialogue branch and evidence check runs on clean React state." },
+      { speaker: "Phoenix", sprite: "smiling", text: "Visitors can inspect the Court Record anytime to explore my projects and skills." }
+    ]
+  },
+  {
+    id: "undertale_game",
+    title: "Undertale: Last Hope",
+    image: "/Evidence/badge.png",
+    fallbackIcon: "⚔️",
+    summary: "Fan-made sequel featuring custom battle mechanics, dialogue scripting, and sprite work.",
+    specs: "Engine: Godot Engine\nSystems: State Machines, Combat Patterns & Narrative Triggers",
+    link: "https://github.com",
+    linkLabel: "Repo",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "Building games sharpens state machine design, timing, and responsive player feedback." },
+      { speaker: "Phoenix", sprite: "normal", text: "Custom combat patterns and narrative branches are engineered cleanly from scratch." }
+    ]
+  },
+  {
+    id: "research_paper",
+    title: "Offline-First Farm Ledger",
+    image: "/Evidence/paper.png",
+    fallbackIcon: "📄",
+    summary: "Local-first agricultural management architecture combining Tauri v2, SQLite, CRDT sync, and voice logging.",
+    specs: "Stack: Tauri v2, SQLite, CRDT Sync\nPipeline: Offline-First Ledger & Voice Logging",
+    link: "https://github.com",
+    linkLabel: "Abstract",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "serious", text: "Real-world systems need to hold up even when connectivity drops to zero." },
+      { speaker: "Phoenix", sprite: "normal", text: "Combining local SQLite storage with CRDT synchronization keeps records consistent offline." }
+    ]
+  },
+  {
+    id: "japanese_cert",
+    title: "Japanese Proficiency Certificate",
+    image: "/Evidence/certificate.png",
+    fallbackIcon: "🇯🇵",
+    summary: "Official certification recognizing structured language acquisition, vocabulary, kanji, and grammar study.",
+    specs: "Milestone: JLPT N5 Passed • N4 Completed\nTarget: JLPT N3 & Japanese Game Dev",
+    link: "/Files/JLPT N5 Certificate.pdf",
+    linkLabel: "Certificate",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "Consistent daily study builds momentum whether I'm practicing kanji or shipping code." },
+      { speaker: "Phoenix", sprite: "normal", text: "Steady progress every single day adds up over time." }
+    ]
+  }
+];
+
+const PROFILE_ITEMS = [
+  {
+    id: "profile_dev",
+    title: "Shreesh Kirubanandhan A",
+    image: "/Sprites/character.png",
+    fallbackIcon: "👨‍💻",
+    summary: "Junior Full-Stack Developer & Web Dev Enthusiast building modern applications with PRECISION and DEDICATION.",
+    specs: "Focus: Full-Stack Web, Systems, Game Engines\nRegion: Tamil Nadu, India",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "That's me—always iterating on clean architecture, UI craft, and interactive mechanics." }
+    ]
+  },
+  {
+    id: "profile_frontend",
+    title: "Frontend & UI Architecture",
+    image: "/Evidence/map.png",
+    fallbackIcon: "🎨",
+    summary: "Component-driven UI, responsive layouts, keyboard navigation, and predictable client state.",
+    specs: "Stack: React, Next.js, TypeScript, JavaScript\nStyling: Tailwind CSS, CSS Modules",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "Clear layout hierarchy and responsive state keep interfaces smooth across screen sizes." }
+    ]
+  },
+  {
+    id: "profile_backend",
+    title: "Backend & Core Systems",
+    image: "/Evidence/paper.png",
+    fallbackIcon: "⚙️",
+    summary: "RESTful services, relational and document databases, and low-level systems fundamentals.",
+    specs: "Stack: Node.js, Express, Python, C, Java\nData: SQL, SQLite, PostgreSQL, MongoDB",
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "serious", text: "Solid fundamentals in C, Python, and databases keep applications dependable under load." }
+    ]
+  },
+  {
+    id: "profile_contact",
+    title: "Direct Inquiry & Retainer",
+    image: "/Evidence/badge.png",
+    fallbackIcon: "✉️",
+    summary: "Open to software engineering internships, collaborative builds, and project inquiries.",
+    specs: "Action: Open Contact Form\nChannels: GitHub, LinkedIn, Direct Brief",
+    isContactTrigger: true,
+    inspectDialogue: [
+      { speaker: "Phoenix", sprite: "smiling", text: "Want to collaborate or discuss a role? Open the Contact modal anytime to send a message." }
+    ]
+  }
+];
+
+const INTRO_SCRIPT = [
+  {
+    speaker: "Phoenix",
+    sprite: "normal",
+    text: "Welcome to the office. I'm a Full-Stack Developer building modern applications with PRECISION and DEDICATION."
+  },
+  {
+    speaker: "Phoenix",
+    sprite: "smiling",
+    text: "Open the COURT RECORD [Q] or click objects around the office to inspect clues and credentials!"
+  }
+];
+
+const SLOT_COUNT = 8;
+const CURSOR_SIZE = 36;
+const TOTAL_RECORD_CLUES =
+  OFFICE_OBJECTS.filter((o) => o.addToCourtRecord).length + 2;
+
+// --- THEME: fonts, dialogue height, custom scrollbar, desktop cursor, slide animation ---
+const ACE_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&family=Share+Tech+Mono&display=swap');
+
+:root { --dlg-h: 172px; }
+@media (min-width: 640px) { :root { --dlg-h: 190px; } }
+
+@keyframes aceEvidenceSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(72px, 18px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ace-slide-in {
+  animation: aceEvidenceSlideIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  .ace-custom-cursor,
+  .ace-custom-cursor * {
+    cursor: none !important;
+  }
+  .ace-native-cursor,
+  .ace-native-cursor * {
+    cursor: auto !important;
+  }
+  .ace-native-cursor a,
+  .ace-native-cursor button {
+    cursor: pointer !important;
+  }
+}
+
+.ace-ui   { font-family: 'Lexend', 'Segoe UI', system-ui, sans-serif; }
+.ace-mono { font-family: 'Share Tech Mono', ui-monospace, Menlo, Consolas, monospace; }
+
+.ace-scroll { overflow-y: scroll; }
+.ace-scroll::-webkit-scrollbar { width: 14px; }
+.ace-scroll::-webkit-scrollbar-track { background: transparent; }
+.ace-scroll::-webkit-scrollbar-thumb {
+  background: #7b8794;
+  border-radius: 999px;
+  border: 4px solid transparent;
+  background-clip: padding-box;
+}
+.ace-scroll::-webkit-scrollbar-button:single-button {
+  display: block;
+  height: 12px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 8px;
+}
+.ace-scroll::-webkit-scrollbar-button:single-button:vertical:decrement {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 2 7 6H1z' fill='%2364748b'/%3E%3C/svg%3E");
+}
+.ace-scroll::-webkit-scrollbar-button:single-button:vertical:increment {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M4 6 1 2h6z' fill='%2364748b'/%3E%3C/svg%3E");
+}
+@supports not selector(::-webkit-scrollbar) {
+  .ace-scroll { scrollbar-width: thin; scrollbar-color: #7b8794 transparent; }
+}
+`;
+
+function DesktopCursorSprite({ hidden }) {
+  const [state, setState] = useState({ x: -200, y: -200, visible: false, enabled: false });
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
+    const syncEnabled = () => setState((prev) => ({ ...prev, enabled: mq.matches }));
+    syncEnabled();
+    mq.addEventListener("change", syncEnabled);
+
+    const half = CURSOR_SIZE / 2;
+
+    const clampPos = (clientX, clientY) => {
+      const maxX = Math.max(half, window.innerWidth - half);
+      const maxY = Math.max(half, window.innerHeight - half);
+      return {
+        x: Math.max(half, Math.min(maxX, clientX)),
+        y: Math.max(half, Math.min(maxY, clientY)),
+      };
+    };
+
+    const onPointerMove = (e) => {
+      if (!mq.matches || e.pointerType !== "mouse") return;
+      const { x, y } = clampPos(e.clientX, e.clientY);
+      setState({ x, y, visible: true, enabled: true });
+    };
+
+    const onPointerLeave = () => {
+      setState((prev) => ({ ...prev, visible: false }));
+    };
+
+    const onWindowBlur = () => {
+      setState((prev) => ({ ...prev, visible: false }));
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onWindowBlur);
+
+    return () => {
+      mq.removeEventListener("change", syncEnabled);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onWindowBlur);
+    };
+  }, []);
+
+  if (!state.enabled || hidden || !state.visible) return null;
+
+  return (
+    <img
+      src="/Sprites/Search/blue.png"
+      alt=""
+      aria-hidden="true"
+      style={{
+        width: CURSOR_SIZE,
+        height: CURSOR_SIZE,
+        transform: `translate3d(${state.x - CURSOR_SIZE / 2}px, ${state.y - CURSOR_SIZE / 2}px, 0)`,
+      }}
+      className="fixed top-0 left-0 z-[130] pointer-events-none select-none object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]"
+    />
+  );
+}
+
+function Brackets() {
+  const base = "absolute w-3 h-3 border-[#facc15] pointer-events-none";
+  return (
+    <>
+      <span className={`${base} top-0.5 left-0.5 border-t-2 border-l-2`} />
+      <span className={`${base} top-0.5 right-0.5 border-t-2 border-r-2`} />
+      <span className={`${base} bottom-0.5 left-0.5 border-b-2 border-l-2`} />
+      <span className={`${base} bottom-0.5 right-0.5 border-b-2 border-r-2`} />
+    </>
+  );
+}
+
+function DoubleChevron({ dir = "left" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`w-7 h-7 sm:w-9 sm:h-9 ${dir === "right" ? "-scale-x-100" : ""}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <polyline points="12 5 5 12 12 19" />
+      <polyline points="20 5 13 12 20 19" />
+    </svg>
+  );
+}
+
+const TAG_CLIP = "polygon(0 50%, 12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%)";
+function SpeakerTag({ name }) {
+  return (
+    <div
+      style={{ clipPath: TAG_CLIP }}
+      className="absolute -top-4 left-3 sm:left-6 z-10 p-[2px] bg-cyan-300"
+    >
+      <div
+        style={{ clipPath: TAG_CLIP }}
+        className="px-8 py-1 text-xs sm:text-sm font-bold tracking-wide text-white bg-[#0b8fb4]"
+      >
+        {name}
+      </div>
+    </div>
+  );
+}
+
+function ItemPreview({ item, imgClass = "max-h-36 max-w-36" }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [item?.id, item?.image]);
+
+  if (!item) return null;
+
+  if (!failed && item.image) {
     return (
       <img
         src={item.image}
-        alt={item.title || "Evidence"}
-        className={`${sizeClass} object-contain inline-block drop-shadow-md select-none`}
+        alt={item.title}
+        onError={() => setFailed(true)}
+        className={`${imgClass} object-contain select-none pointer-events-none drop-shadow`}
       />
     );
   }
-  return <span className="text-xl">{item?.icon || textFallback}</span>;
+
+  return <span className="text-3xl select-none">{item.fallbackIcon || "📁"}</span>;
 }
 
-// COURT RECORD COMPONENT
-function AceAttorneyCourtRecord({ playSelect, sectionRef, onCheck, isInCourtRecord, setIsInCourtRecord, selectedItem, setSelectedItem }) {
-  const [activeTab, setActiveTab] = useState("evidence");
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const scrollContainerRef = useRef(null);
-
-  const currentItems = evidenceData[activeTab];
+function TypewriterText({ text, isMuted, onComplete, onTypingChange, skipRef }) {
+  const [displayed, setDisplayed] = useState("");
+  const indexRef = useRef(0);
+  const timerRef = useRef(null);
 
   useEffect(() => {
-    const item = currentItems[selectedIndex] || currentItems[0];
-    setSelectedItem(item);
-  }, [activeTab, selectedIndex, setSelectedItem]);
+    setDisplayed("");
+    indexRef.current = 0;
+    onTypingChange?.(true);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsInCourtRecord(entry.isIntersecting);
-      },
-      { threshold: 0.2 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+    if (skipRef) {
+      skipRef.current = () => {
+        if (timerRef.current) clearInterval(timerRef.current);
+        indexRef.current = text.length;
+        setDisplayed(text);
+        onTypingChange?.(false);
+        onComplete?.();
+      };
     }
 
-    return () => observer.disconnect();
-  }, [sectionRef, setIsInCourtRecord]);
+    timerRef.current = setInterval(() => {
+      indexRef.current += 1;
+      setDisplayed(text.slice(0, indexRef.current));
 
-  const handleTabToggle = () => {
-    if (playSelect) playSelect();
-    const nextTab = activeTab === "evidence" ? "skills" : "evidence";
-    setActiveTab(nextTab);
-    const firstValidIdx = evidenceData[nextTab].findIndex((item) => item !== null);
-    setSelectedIndex(firstValidIdx !== -1 ? firstValidIdx : 0);
-  };
-
-  const handleSelectSlot = (idx) => {
-    const item = currentItems[idx];
-    if (!item) return;
-    if (playSelect) playSelect();
-    setSelectedIndex(idx);
-  };
-
-  const handleCheckItem = () => {
-    if (!selectedItem || !isInCourtRecord) return;
-    if (playSelect) playSelect();
-    if (onCheck) onCheck(selectedItem);
-  };
-
-  const findNextValidIndex = (currentIndex, direction) => {
-    let len = currentItems.length;
-    let nextIdx = currentIndex;
-    for (let i = 0; i < len; i++) {
-      nextIdx = (nextIdx + direction + len) % len;
-      if (currentItems[nextIdx] !== null) {
-        return nextIdx;
-      }
-    }
-    return currentIndex;
-  };
-
-  const handleScrollLeft = () => {
-    const nextIdx = findNextValidIndex(selectedIndex, -1);
-    setSelectedIndex(nextIdx);
-    if (playSelect) playSelect();
-    
-    if (scrollContainerRef.current) {
-      const children = scrollContainerRef.current.children;
-      if (children[nextIdx]) {
-        children[nextIdx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    }
-  };
-
-  const handleScrollRight = () => {
-    const nextIdx = findNextValidIndex(selectedIndex, 1);
-    setSelectedIndex(nextIdx);
-    if (playSelect) playSelect();
-
-    if (scrollContainerRef.current) {
-      const children = scrollContainerRef.current.children;
-      if (children[nextIdx]) {
-        children[nextIdx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      }
-    }
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      const isTyping = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
-      if (isTyping) return;
-
-      if ((e.key === "e" || e.key === "E") && isInCourtRecord) {
-        handleCheckItem();
+      if (!isMuted && indexRef.current % 2 === 1 && indexRef.current <= text.length) {
+        if (blipSound.playing()) blipSound.stop();
+        blipSound.play();
       }
 
-      if ((e.key === "w" || e.key === "W") && isInCourtRecord) {
-        e.preventDefault();
-        handleTabToggle();
+      if (indexRef.current >= text.length) {
+        clearInterval(timerRef.current);
+        onTypingChange?.(false);
+        onComplete?.();
       }
+    }, 16);
 
-      if (isInCourtRecord) {
-        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
-          e.preventDefault();
-          handleScrollLeft();
-        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
-          e.preventDefault();
-          handleScrollRight();
-        }
-      }
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      if (skipRef) skipRef.current = null;
+      onTypingChange?.(false);
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedItem, playSelect, onCheck, isInCourtRecord, currentItems, selectedIndex, activeTab]);
+  }, [text, isMuted]);
 
-  return (
-    <section
-      ref={sectionRef}
-      id="court-record"
-      className="w-full max-w-6xl mx-auto my-12 scroll-mt-6 relative z-10 font-aceUi px-4"
-    >
-      <div className="w-full bg-slate-100 rounded-xl border-4 border-slate-300 shadow-[0_10px_30px_rgba(0,0,0,0.8)] overflow-hidden relative">
-        <div className="w-full bg-slate-200 border-b-2 border-slate-300 flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-1 bg-cyan-600 text-white font-black text-base sm:text-lg px-5 py-1.5 rounded-sm shadow-sm tracking-widest uppercase [clip-path:polygon(0_0,90%_0,100%_100%,0%_100%)] pr-8">
-            <span>{activeTab === "evidence" ? "Evidence" : "Profiles"}</span>
-          </div>
-
-          <button
-            onClick={handleTabToggle}
-            className="flex items-center gap-2 font-aceUi text-sm sm:text-base font-bold px-6 py-2.5 rounded border shadow-md transition-all bg-cyan-700 hover:bg-cyan-600 active:scale-95 text-white border-cyan-400 cursor-pointer"
-          >
-            <span className="hidden sm:inline-block bg-cyan-950 text-cyan-200 px-1.5 py-0.5 rounded text-xs border border-cyan-600 font-aceDialogue">
-              W
-            </span>
-            {activeTab === "evidence" ? "Profiles" : "Evidence"}
-          </button>
-        </div>
-
-        <div className="p-6 sm:p-8 md:p-10 bg-white border-2 border-cyan-500 m-4 sm:m-5 rounded-md shadow-inner">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-6 items-stretch">
-            <div className="bg-slate-200 border-2 border-slate-400 rounded-lg flex items-center justify-center p-6 h-64 sm:h-72 md:h-80 shadow-inner">
-              <span className="select-none flex items-center justify-center">
-                <RenderItemMedia item={selectedItem} sizeClass="w-48 h-48 sm:w-60 sm:h-60 md:w-64 md:h-64" />
-              </span>
-            </div>
-
-            <div className="md:col-span-2 flex flex-col justify-start">
-              <div className="bg-amber-300/90 border-b-2 border-amber-500 px-5 py-3 mb-4 rounded-sm shadow-sm">
-                <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-wide line-clamp-1">
-                  {selectedItem?.title || "Empty File"}
-                </h3>
-              </div>
-
-              <div className="space-y-4 font-aceUi text-slate-800 text-lg sm:text-xl md:text-2xl leading-relaxed">
-                <div className="border-b border-dashed border-slate-300 pb-3 min-h-[90px] max-h-[90px] overflow-y-auto">
-                  <p className="font-semibold">
-                    {selectedItem?.description || "No inventory item recorded in this slot."}
-                  </p>
-                </div>
-                <div className="border-b border-dashed border-slate-300 pb-3 min-h-[80px] max-h-[80px] overflow-y-auto">
-                  {selectedItem?.details && (
-                    <p className="text-slate-600 text-base sm:text-lg md:text-xl font-aceDialogue whitespace-pre-line tracking-wider">
-                      {selectedItem.details}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-cyan-900/90 p-4 rounded-lg border-2 border-cyan-600 shadow-inner flex items-center justify-center gap-4 relative">
-            <button
-              onClick={handleScrollLeft}
-              className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer shrink-0 z-20"
-              title="Previous Item"
-            >
-              <img src="/Sprites/select_arrow.png" alt="Previous" className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow" />
-            </button>
-
-            <div 
-              ref={scrollContainerRef}
-              className="flex items-center gap-4 overflow-x-auto scrollbar-none py-2 px-2 scroll-smooth snap-x snap-mandatory max-w-[200px] sm:max-w-none justify-start sm:justify-center"
-            >
-              {currentItems.map((item, idx) => {
-                const isSelected = selectedIndex === idx;
-                return (
-                  <div
-                    key={idx}
-                    onClick={() => handleSelectSlot(idx)}
-                    className={`w-20 h-20 sm:w-24 sm:h-24 shrink-0 snap-center rounded border-2 relative flex items-center justify-center transition-all ${
-                      item ? "hover:bg-cyan-800/80 cursor-pointer" : "opacity-40 cursor-default"
-                    } ${
-                      isSelected
-                        ? "bg-cyan-700 border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.8)] scale-105 z-10"
-                        : "bg-cyan-950/80 border-cyan-700/60"
-                    }`}
-                  >
-                    {isSelected && (
-                      <>
-                        <span className="absolute -top-1 -left-1 text-amber-400 font-black text-xs">┌</span>
-                        <span className="absolute -top-1 -right-1 text-amber-400 font-black text-xs">┐</span>
-                        <span className="absolute -bottom-1 -left-1 text-amber-400 font-black text-xs">└</span>
-                        <span className="absolute -bottom-1 -right-1 text-amber-400 font-black text-xs">┘</span>
-                      </>
-                    )}
-
-                    <span className="select-none flex items-center justify-center">
-                      <RenderItemMedia item={item} sizeClass="w-12 h-12 sm:w-16 sm:h-16" textFallback="" />
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={handleScrollRight}
-              className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer shrink-0 z-20"
-              title="Next Item"
-            >
-              <img src="/Sprites/select_arrow.png" alt="Next" className="w-8 h-8 sm:w-10 sm:h-10 object-contain drop-shadow scale-x-[-1]" />
-            </button>
-          </div>
-
-          <div className="flex items-center justify-end gap-4 mt-6 h-[50px]">
-            {isInCourtRecord && activeTab === "evidence" && selectedIndex >= 2 && selectedIndex <= 5 && selectedItem && (
-              <a
-                href={selectedItem?.viewUrl || "https://github.com"}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => playSelect && playSelect()}
-                className="flex items-center gap-2 font-aceUi text-base sm:text-lg font-bold px-7 py-2.5 rounded border shadow-md transition-all bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white border-emerald-400 cursor-pointer"
-              >
-                VIEW
-              </a>
-            )}
-
-            <button
-              onClick={handleCheckItem}
-              disabled={!isInCourtRecord || !selectedItem}
-              className={`flex items-center gap-2 font-aceUi text-base sm:text-lg font-bold px-7 py-2.5 rounded border shadow-md transition-all ${
-                isInCourtRecord && selectedItem
-                  ? "bg-cyan-700 hover:bg-cyan-600 active:scale-95 text-white border-cyan-400 cursor-pointer"
-                  : "bg-slate-500 text-slate-300 border-slate-400 cursor-not-allowed opacity-50"
-              }`}
-            >
-              <span className="hidden sm:inline-block bg-cyan-950 text-cyan-200 px-1.5 py-0.5 rounded text-xs border border-cyan-600 font-aceDialogue">
-                E
-              </span>
-              CHECK
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <span>{displayed}</span>;
 }
 
-// MAP INSPECTOR & CROSS-EXAMINATION SECTION
-function EvidenceMapInspector({ 
-  sectionRef, 
-  isMapChecked, 
-  isCrossExamActive, 
-  onNodeSelect, 
-  onMapMiss, 
-  activeNodeId,
-  isMuted,
-  onPressStatement,
-  statementIndex,
-  setStatementIndex,
-  setIsCrossExamInView,
-  isMapDialogueActive,
-  setIsMapDialogueActive
-}) {
-  const [isMouseDown, setIsMouseDown] = useState(false);
-  const [clickedHotspots, setClickedHotspots] = useState({});
-  const [hoveredNodeId, setHoveredNodeId] = useState(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isInsideMap, setIsInsideMap] = useState(false);
+// --- MAIN COMPONENT ---
+export default function AcePortfolio() {
+  const [isMuted, setIsMuted] = useState(false);
+  const [isRecordOpen, setIsRecordOpen] = useState(false);
+  const [recordTab, setRecordTab] = useState("evidence");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isCertOpen, setIsCertOpen] = useState(false);
+  const [certSlideIndex, setCertSlideIndex] = useState(0);
+  const [hideCursorSprite, setHideCursorSprite] = useState(false);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsCrossExamInView(entry.isIntersecting);
-      },
-      { threshold: 0.2 }
+  const [unlockedObjects, setUnlockedObjects] = useState([]);
+  const [hoveredObject, setHoveredObject] = useState(null);
+
+  // New-evidence slide-in reveal state
+  const [pendingEvidenceReveal, setPendingEvidenceReveal] = useState(null);
+  const [showEvidenceSlide, setShowEvidenceSlide] = useState(false);
+
+  const [scriptQueue, setScriptQueue] = useState(INTRO_SCRIPT);
+  const [lineIdx, setLineIdx] = useState(0);
+  const [isTyping, setIsTyping] = useState(false);
+  const [afterDialogueAction, setAfterDialogueAction] = useState(null);
+  const [shoutBanner, setShoutBanner] = useState(null);
+  const skipTypingRef = useRef(null);
+
+  const [contactForm, setContactForm] = useState({ name: "", email: "", message: "" });
+  const [contactSent, setContactSent] = useState(false);
+
+  const evidenceItems = [
+    ...BASE_EVIDENCE_ITEMS,
+    ...(unlockedObjects.includes(APEX_CERT_WALL.id) ? [APEX_CERT_WALL.evidence] : []),
+    ...(unlockedObjects.includes(JAP_CERT_WALL.id) ? [JAP_CERT_WALL.evidence] : []),
+    ...OFFICE_OBJECTS
+      .filter((obj) => obj.addToCourtRecord && unlockedObjects.includes(obj.id))
+      .map((obj) => obj.evidence),
+  ];
+
+  const currentLine = scriptQueue[lineIdx] || INTRO_SCRIPT[0];
+  const hasMoreLines = lineIdx < scriptQueue.length - 1;
+  const hasNextText = hasMoreLines || Boolean(afterDialogueAction);
+  const hasUnreadDialogue =
+    !isRecordOpen &&
+    !isContactOpen &&
+    !isCertOpen &&
+    (isTyping || hasMoreLines || Boolean(pendingEvidenceReveal));
+  const activeList = recordTab === "evidence" ? evidenceItems : PROFILE_ITEMS;
+  const selectedItem = activeList[selectedIndex] || activeList[0];
+  const activeCert = CERT_EXHIBITS[certSlideIndex] || CERT_EXHIBITS[0];
+  const useNativeCursor =
+    hideCursorSprite || isRecordOpen || isContactOpen || isCertOpen || showEvidenceSlide;
+
+  const playSfx = () => {
+    if (!isMuted) selectSound.play();
+  };
+
+  const openCertModal = (initialIndex = 0) => {
+    setCertSlideIndex(initialIndex);
+    setIsCertOpen(true);
+  };
+
+  const stepCertSlide = (delta) => {
+    playSfx();
+    setCertSlideIndex(
+      (prev) => (prev + delta + CERT_EXHIBITS.length) % CERT_EXHIBITS.length
     );
+  };
 
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+  const toggleRecordTab = () => {
+    playSfx();
+    setRecordTab((prev) => (prev === "evidence" ? "profiles" : "evidence"));
+    setSelectedIndex(0);
+  };
+
+  const triggerShout = (label, callback) => {
+    setShoutBanner(label);
+    setTimeout(() => {
+      setShoutBanner(null);
+      if (callback) callback();
+    }, 750);
+  };
+
+  const playScript = (lines, onFinish = null, revealEvidence = null) => {
+    setPendingEvidenceReveal(revealEvidence);
+    setShowEvidenceSlide(false);
+    setScriptQueue(lines);
+    setLineIdx(0);
+    setAfterDialogueAction(() => onFinish);
+  };
+
+  // Auto-show the slide-in evidence card at the end of the final dialogue line
+  useEffect(() => {
+    if (pendingEvidenceReveal && !isTyping && !hasMoreLines && !showEvidenceSlide) {
+      playSfx();
+      setShowEvidenceSlide(true);
     }
+  }, [pendingEvidenceReveal, isTyping, hasMoreLines, showEvidenceSlide]);
 
-    return () => observer.disconnect();
-  }, [sectionRef, setIsCrossExamInView, isCrossExamActive]);
-
-  if (!isMapChecked && !isCrossExamActive) return null;
-
-  const activeNode = mapNodes.find((n) => n.id === activeNodeId) || null;
-  const currentStatement = testimonyStatements[statementIndex];
-
-  const handleNextStatement = () => {
-    setStatementIndex((prev) => (prev + 1) % testimonyStatements.length);
-  };
-
-  const handlePrevStatement = () => {
-    setStatementIndex((prev) => (prev - 1 + testimonyStatements.length) % testimonyStatements.length);
-  };
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    setMousePos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  const getCustomSpriteSrc = () => {
-    if (isMouseDown) {
-      if (hoveredNodeId && clickedHotspots[hoveredNodeId]) {
-        return "/Sprites/search/yellow_ticked.png";
-      }
-      return "/Sprites/search/yellow.png";
+  const dismissEvidenceSlide = () => {
+    if (!pendingEvidenceReveal) return;
+    playSfx();
+    const revealedId = pendingEvidenceReveal.id;
+    setShowEvidenceSlide(false);
+    setPendingEvidenceReveal(null);
+    setRecordTab("evidence");
+    const nextIdx = evidenceItems.findIndex((item) => item.id === revealedId);
+    if (nextIdx >= 0) setSelectedIndex(nextIdx);
+    if (afterDialogueAction) {
+      const action = afterDialogueAction;
+      setAfterDialogueAction(null);
+      action();
     }
-
-    if (hoveredNodeId && clickedHotspots[hoveredNodeId]) {
-      return "/Sprites/search/blue_ticked.png";
-    }
-    return "/Sprites/search/blue.png";
   };
 
-  return (
-    <section
-      ref={sectionRef}
-      id="map-inspector"
-      className="w-full max-w-6xl mx-auto my-8 px-4 relative z-10 font-aceUi scroll-mt-6 animate-[fadeIn_0.35s_ease-in-out]"
-    >
-      {isMapChecked && !isCrossExamActive && (
-        <div className="w-full bg-slate-900 border-4 border-amber-500 rounded-xl p-6 shadow-[0_10px_35px_rgba(0,0,0,0.9)] text-white">
-          <div className="flex items-center justify-between border-b-2 border-amber-500/40 pb-3 mb-4">
-            <div className="flex items-center gap-3">
-              <div>
-                <h3 className="text-2xl md:text-3xl font-black text-amber-400 tracking-wide uppercase">
-                  EXHIBIT B: SKILL MAP
-                </h3>
-                <p className="text-xs md:text-sm font-mono text-slate-400">
-                  INSPECT SPECIFIC ROOMS OR LOGOS ON THE BLUEPRINT TO PRESENT TECHNICAL EVIDENCE
-                </p>
-              </div>
-            </div>
-            <span className="hidden sm:inline-block bg-amber-500/10 border-amber-500/40 text-amber-300 border font-mono text-xs px-3 py-1 rounded uppercase">
-              {isMapDialogueActive ? "STATUS: ACTIVE DIALOGUE" : "MODE: INVESTIGATION"}
-            </span>
-          </div>
-
-          <div 
-            onMouseMove={handleMouseMove}
-            onMouseEnter={() => setIsInsideMap(true)}
-            onMouseLeave={() => {
-              setIsInsideMap(false);
-              setIsMouseDown(false);
-              setHoveredNodeId(null);
-            }}
-            onMouseDown={() => {
-              if (!isMapDialogueActive) setIsMouseDown(true);
-            }}
-            onMouseUp={() => setIsMouseDown(false)}
-            onClick={() => {
-              if (!isMapDialogueActive) onMapMiss();
-            }}
-            style={{ cursor: isMapDialogueActive ? 'not-allowed' : 'none' }}
-            className={`relative w-full bg-black rounded-lg border-2 border-slate-700 p-1 overflow-hidden shadow-inner flex items-center justify-center select-none ${
-              isMapDialogueActive ? "opacity-60 pointer-events-none" : ""
-            }`}
-          >
-            <img
-              src="/floor_plan.png"
-              alt="Technical Floor Plan Blueprint"
-              className="w-full h-auto object-contain rounded select-none pointer-events-none"
-            />
-
-            {!isMapDialogueActive && mapNodes.map((node) => (
-              <button
-                key={node.id}
-                onMouseEnter={() => setHoveredNodeId(node.id)}
-                onMouseLeave={() => setHoveredNodeId(null)}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setClickedHotspots((prev) => ({ ...prev, [node.id]: true }));
-                  onNodeSelect(node);
-                }}
-                style={{ top: node.top, left: node.left }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 sm:w-16 sm:h-16 rounded-full opacity-0 cursor-none z-10 outline-none border-none"
-              />
-            ))}
-
-            {isInsideMap && !isMapDialogueActive && (
-              <div
-                className="absolute pointer-events-none z-50 transform -translate-x-1/2 -translate-y-1/2"
-                style={{
-                  left: `${mousePos.x}px`,
-                  top: `${mousePos.y}px`,
-                }}
-              >
-                <img
-                  src={getCustomSpriteSrc()}
-                  alt="Custom Cursor"
-                  className="w-8 h-8 md:w-10 md:h-10 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] select-none"
-                />
-              </div>
-            )}
-          </div>
-
-          <div className="mt-4 bg-slate-950/90 border border-slate-800 p-4 rounded-lg flex items-start gap-4">
-            <div>
-              <h4 className="text-lg font-black text-amber-400 uppercase tracking-wide">
-                {activeNode ? activeNode.name : "Select a Room on the Blueprint"}
-              </h4>
-              <p className="text-sm md:text-base text-slate-300 font-aceDialogue leading-relaxed mt-1">
-                {activeNode
-                  ? activeNode.description
-                  : "Click directly on any room or skill logo on the map above to present technical details."}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {isCrossExamActive && !isMapChecked && (
-        <div className="w-full bg-slate-950/95 border-2 border-green-500/80 rounded-xl p-6 md:p-8 relative min-h-[300px] sm:min-h-[320px] shadow-[0_10px_35px_rgba(0,0,0,0.9)] flex flex-col justify-between backdrop-blur-md font-aceUi">
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-[90%] sm:w-auto text-center bg-green-600 border-2 border-green-300 text-white font-aceUi text-xs sm:text-sm md:text-base font-bold px-4 sm:px-6 py-1 shadow-md flex items-center justify-center [clip-path:polygon(5%_0%,_95%_0%,_100%_50%,_95%_100%,_5%_100%,_0%_50%)] z-40 uppercase tracking-wider">
-            CROSS-EXAMINATION: WITNESS TESTIMONY
-          </div>
-
-          <div className="flex items-center justify-between border-b border-green-700/50 pb-2 mt-4">
-            <span className="text-xs font-mono font-bold text-green-300 tracking-wider">
-              WITNESS TESTIMONY STATEMENT {statementIndex + 1} OF {testimonyStatements.length}
-            </span>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handlePrevStatement}
-                className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-                title="Previous Statement"
-              >
-                <img src="/Sprites/select_arrow.png" alt="Previous" className="w-7 h-7 object-contain drop-shadow" />
-              </button>
-              <button
-                onClick={handleNextStatement}
-                className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer"
-                title="Next Statement"
-              >
-                <img src="/Sprites/select_arrow.png" alt="Next" className="w-7 h-7 object-contain drop-shadow scale-x-[-1]" />
-              </button>
-            </div>
-          </div>
-
-          <div className="my-4 text-lg sm:text-xl md:text-2xl font-aceDialogue text-green-400 tracking-wider leading-relaxed min-h-[96px] sm:min-h-[108px] overflow-y-auto">
-            <TypeIt
-              key={statementIndex}
-              options={{ speed: 15, waitUntilVisible: true, cursor: false }}
-              getBeforeInit={(instance) => {
-                instance.type(currentStatement.statement);
-                return instance;
-              }}
-              onCharacter={() => {
-                if (!isMuted) {
-                  if (blipSound.playing()) blipSound.stop();
-                  blipSound.play();
-                }
-              }}
-            />
-          </div>
-
-          <div className="w-full flex items-center justify-end border-t border-slate-700/50 pt-3 h-[52px]">
-            <button
-              onClick={() => onPressStatement(currentStatement)}
-              className="px-6 py-2 bg-amber-500 hover:bg-amber-400 text-black font-black text-sm tracking-wider rounded border border-amber-600 shadow transition-transform active:scale-95 cursor-pointer"
-            >
-              HOLD IT! (PRESS)
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-// LAWYER HIRING FORM
-function LawyerHiringForm({ onHoldIt, sectionRef }) {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    clientName: "",
-    clientEmail: "",
-    verdictChoice: "LETS WORK TOGETHER!",
-    caseDescription: ""
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const isNameFilled = formData.clientName.trim() !== "";
-    const isEmailFilled = formData.clientEmail.trim() !== "";
-    const isDescFilled = formData.caseDescription.trim() !== "";
-
-    if (!isNameFilled || !isEmailFilled || !isDescFilled) {
-      if (onHoldIt) {
-        onHoldIt([
-          "Hold it! Please fill in your name, email, and project message before sending!",
-          "An incomplete inquiry form cannot be processed by the defense bench!"
-        ], "Phoenix", ["normal", "serious"]);
-      }
+  const advanceDialogue = () => {
+    if (showEvidenceSlide) {
+      dismissEvidenceSlide();
       return;
     }
-    setSubmitted(true);
-  };
-
-  return (
-    <section ref={sectionRef} id="hiring-contract" className="w-full max-w-4xl mx-auto my-16 mb-48 relative z-10 px-4 scroll-mt-6">
-      <div className="w-32 h-8 bg-slate-700 border-2 border-slate-900 mx-auto rounded-t-lg flex items-center justify-center shadow-md relative z-20">
-        <div className="w-16 h-3 bg-slate-400 rounded-full border border-slate-600"></div>
-      </div>
-      <div className="w-full bg-[#fdfbf7] text-slate-900 border-2 border-amber-900/40 rounded-b-sm rounded-t-sm p-6 md:p-10 shadow-[0_15px_35px_rgba(0,0,0,0.5)] relative overflow-hidden font-sans">
-        {submitted && (
-          <div className="absolute top-8 right-6 border-4 border-emerald-600 border-dashed rounded-lg px-4 py-2 font-mono text-xl md:text-2xl font-black uppercase text-emerald-700 bg-emerald-50/90 pointer-events-none z-30 animate-[stampPop_0.35s_cubic-bezier(0.175,0.885,0.32,1.275)_forwards]">
-            VERDICT: CONNECTED!
-          </div>
-        )}
-        <div className="border-b-2 border-slate-800/20 pb-4 mb-6">
-          <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-amber-800 font-bold uppercase">
-            <img src="/Evidence/badge.png" alt="Badge Icon" className="w-4 h-4 object-contain inline-block" />
-            <span>DIRECT INQUIRY // GET IN TOUCH</span>
-          </div>
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 uppercase mt-1">
-            LET'S BUILD SOMETHING GREAT
-          </h2>
-          <p className="text-sm text-slate-600 italic mt-1">
-            Have a project in mind, a job opportunity, or just want to chat tech? Send a message below!
-          </p>
-        </div>
-
-        {submitted ? (
-          <div className="bg-emerald-100/50 border-2 border-emerald-600/30 p-8 rounded-lg text-center my-8 space-y-3">
-            <h3 className="text-2xl font-black text-emerald-950 uppercase tracking-wide">Message Sent!</h3>
-            <p className="text-slate-800 text-base max-w-xl mx-auto leading-relaxed">
-              Thanks for reaching out! Your message has been received and I'll get back to you as soon as possible.
-            </p>
-            <button
-              onClick={() => setSubmitted(false)}
-              className="mt-4 px-6 py-2.5 bg-slate-900 text-amber-300 font-mono text-xs uppercase font-bold rounded-md hover:bg-slate-800 shadow transition-transform active:scale-95 cursor-pointer"
-            >
-              Send Another Message
-            </button>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-800 mb-1">
-                  1. YOUR NAME / COMPANY <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Alex Smith / Tech Corp"
-                  value={formData.clientName}
-                  onChange={(e) => setFormData({ ...formData, clientName: e.target.value })}
-                  className="w-full bg-transparent border-b-2 border-slate-300 focus:border-cyan-600 outline-none py-1.5 px-1 text-slate-900 font-medium transition-colors placeholder:text-slate-400 placeholder:italic"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-800 mb-1">
-                  2. YOUR EMAIL ADDRESS <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  placeholder="e.g. alex@example.com"
-                  value={formData.clientEmail}
-                  onChange={(e) => setFormData({ ...formData, clientEmail: e.target.value })}
-                  className="w-full bg-transparent border-b-2 border-slate-300 focus:border-cyan-600 outline-none py-1.5 px-1 text-slate-900 font-medium transition-colors placeholder:text-slate-400 placeholder:italic"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-800 mb-2">
-                3. WHAT ARE WE LOOKING TO DO?
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {["LETS WORK TOGETHER!", "JUST SAYING HELLO"].map((option) => (
-                  <label
-                    key={option}
-                    className={`flex items-center gap-2 p-3 rounded-md border text-xs font-mono font-bold uppercase cursor-pointer transition-all ${
-                      formData.verdictChoice === option
-                        ? "bg-slate-900 text-amber-300 border-slate-900 shadow-sm"
-                        : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="verdictChoice"
-                      value={option}
-                      checked={formData.verdictChoice === option}
-                      onChange={(e) => setFormData({ ...formData, verdictChoice: e.target.value })}
-                      className="accent-amber-400"
-                    />
-                    <span>{option}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-mono font-bold uppercase tracking-wider text-slate-800 mb-1">
-                4. PROJECT DETAILS / MESSAGE <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                rows={4}
-                placeholder="Tell me about your project, ideas, or timeline..."
-                value={formData.caseDescription}
-                onChange={(e) => setFormData({ ...formData, caseDescription: e.target.value })}
-                className="w-full bg-[#f8f5ee] border border-slate-300 focus:border-cyan-600 rounded-md p-3 text-slate-900 outline-none leading-relaxed transition-colors placeholder:text-slate-400 placeholder:italic"
-              ></textarea>
-            </div>
-
-            <div className="pt-6 border-t border-slate-300 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
-              <div className="w-full md:w-1/2">
-                <div className="border-b border-slate-800 pb-1 font-serif italic text-slate-700 text-lg min-h-[32px]">
-                  {formData.clientName || "Your Name"}
-                </div>
-                <div className="text-[10px] font-mono text-slate-500 uppercase mt-1">SENDER SIGNATURE</div>
-              </div>
-              <button
-                type="submit"
-                className="w-full md:w-auto px-8 py-3 bg-slate-900 hover:bg-slate-800 text-amber-300 font-mono text-xs font-bold uppercase tracking-widest rounded-md border border-slate-900 shadow-md transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>SEND MESSAGE</span>
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </section>
-  );
-}
-
-// MAIN PARENT COMPONENT
-export default function AceCourtroom() {
-  const [keyCounter, setKeyCounter] = useState(0);
-  const [isMuted, setIsMuted] = useState(false);
-  const [showCharacter, setShowCharacter] = useState(false);
-  
-  const [selectedItem, setSelectedItem] = useState(evidenceData.evidence[0]);
-  
-  const [isMapChecked, setIsMapChecked] = useState(false);
-  const [isCrossExamActive, setIsCrossExamActive] = useState(false);
-  const [isCrossExamInView, setIsCrossExamInView] = useState(false);
-  const [activeMapNodeId, setActiveMapNodeId] = useState(null);
-  const [statementIndex, setStatementIndex] = useState(0);
-  const [pendingCrossExamActivation, setPendingCrossExamActivation] = useState(false);
-  const [isMapDialogueActive, setIsMapDialogueActive] = useState(false);
-
-  const [showTakeThat, setShowTakeThat] = useState(false);
-  const [showHoldIt, setShowHoldIt] = useState(false);
-  const [showObjection, setShowObjection] = useState(false);
-  
-  const [imgTakeThatError, setImgTakeThatError] = useState(false);
-  const [imgHoldItError, setImgHoldItError] = useState(false);
-  const [imgObjectionError, setImgObjectionError] = useState(false);
-
-  const [isInCourtRecord, setIsInCourtRecord] = useState(false);
-  
-  const [dialogueQueue, setDialogueQueue] = useState([
-    "Junior Full-Stack Developer & Web Dev Enthusiast building modern applications with PRECISION and DEDICATION."
-  ]);
-  const [dialogueSpritesQueue, setDialogueSpritesQueue] = useState(["normal"]);
-  const [dialogueIndex, setDialogueIndex] = useState(0);
-  const [activeSpeaker, setActiveSpeaker] = useState("Phoenix");
-
-  const courtRecordRef = useRef(null);
-  const hiringFormRef = useRef(null);
-  const mapInspectorRef = useRef(null);
-
-  // Preload all critical images when the portfolio is opened to ensure smooth rendering
-  useEffect(() => {
-    const imagesToPreload = [
-      "/Sprites/character.png",
-      "/Sprites/character_right.png",
-      "/Sprites/Witness/frustrated.png",
-      "/Sprites/Witness/mocking.png",
-      "/Sprites/Witness/normal.png",
-      "/Sprites/Witness/serious.png",
-      "/Sprites/Witness/shocked.png",
-      "/Sprites/Witness/smiling.png",
-      "/Interjections/take_that.png",
-      "/Interjections/hold_it.png",
-      "/Interjections/objection.png",
-      "/floor_plan.png",
-      "/courtroom-bg.jpg",
-      "/Sprites/search/blue.png",
-      "/Sprites/search/blue_ticked.png",
-      "/Sprites/search/yellow.png",
-      "/Sprites/search/yellow_ticked.png"
-    ];
-
-    imagesToPreload.forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-  }, []);
-
-  const triggerDialogue = (dialogueData, speaker = "Phoenix", activateCrossExamOnFinish = false, customWitnessReaction = null, customWitnessSprites = null) => {
-    const lines = Array.isArray(dialogueData) ? dialogueData : [dialogueData];
-    setDialogueQueue(lines);
-    setDialogueIndex(0);
-    setActiveSpeaker(speaker);
-    setPendingCrossExamActivation(activateCrossExamOnFinish);
-
-    if (customWitnessReaction) {
-      setPendingWitnessResponse(customWitnessReaction);
-      setPendingWitnessSprites(customWitnessSprites || Array(customWitnessReaction.length).fill("normal"));
+    if (isTyping) {
+      skipTypingRef.current?.();
+      return;
     }
-
-    if (speaker === "Xine Ohp" && customWitnessSprites) {
-      setDialogueSpritesQueue(customWitnessSprites);
-    } else if (speaker === "Xine Ohp") {
-      setDialogueSpritesQueue(lines.map(() => "normal"));
+    if (hasMoreLines) {
+      playSfx();
+      setLineIdx((prev) => prev + 1);
+    } else if (afterDialogueAction) {
+      const action = afterDialogueAction;
+      setAfterDialogueAction(null);
+      action();
     }
-
-    setKeyCounter((prev) => prev + 1);
   };
 
-  const currentText = dialogueQueue[dialogueIndex] || "Select an item to inspect.";
-  const hasNextLine = dialogueIndex < dialogueQueue.length - 1;
-
-  // Determine current Xine Ohp sprite based on active speaker and current line index
-  const getCurrentWitnessSprite = () => {
-    if (activeSpeaker !== "Xine Ohp") return "normal";
-    const spriteName = dialogueSpritesQueue[dialogueIndex] || "normal";
-    return spriteName;
-  };
-
-  const currentWitnessSprite = getCurrentWitnessSprite();
-
-  const scrollToCourtRecord = () => {
-    if (!isMuted) selectSound.play();
-    courtRecordRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToHiringForm = () => {
-    if (!isMuted) selectSound.play();
-    hiringFormRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const scrollToCrossExam = () => {
-    mapInspectorRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleCheck = (item) => {
-    setShowTakeThat(true);
-
-    setTimeout(() => {
-      setShowTakeThat(false);
-
-      if (item.dialogue) {
-        triggerDialogue(item.dialogue, "Phoenix", !!item.triggersCrossExam);
-      }
-
-      if (item.id === "floor_plan") {
-        setIsMapChecked(true);
-        setIsCrossExamActive(false);
-        setPendingCrossExamActivation(false);
-        setTimeout(() => {
-          scrollToCrossExam();
-        }, 150);
-      } else if (item.id === "cross_exam_doc") {
-        setIsMapChecked(false);
-      }
-    }, 900);
-  };
-
-  const handleNodeSelect = (node) => {
-    if (!isMuted) selectSound.play();
-    setActiveMapNodeId(node.id);
-    setIsMapDialogueActive(true);
-    setShowTakeThat(true);
-
-    setTimeout(() => {
-      setShowTakeThat(false);
-      triggerDialogue(node.dialogue, "Phoenix");
-    }, 600);
-  };
-
-  const handleMapMiss = () => {
-    setIsMapDialogueActive(true);
-    setShowTakeThat(true);
-
-    setTimeout(() => {
-      setShowTakeThat(false);
-      triggerDialogue([
-        "TAKE THAT!",
-        "...Wait, that location doesn't show any conclusive technical evidence.",
-        "Try pointing closer to one of the key rooms or skill logos!"
-      ], "Phoenix");
-    }, 800);
-  };
-
-  const handleHoldIt = (warningMessage, speakerName = "Phoenix", speakerSprites = null) => {
-    setShowHoldIt(true);
-
-    setTimeout(() => {
-      setShowHoldIt(false);
-      if (warningMessage) {
-        triggerDialogue(warningMessage, speakerName, false, null, speakerSprites);
-      }
-    }, 900);
-  };
-
-  const [pendingWitnessResponse, setPendingWitnessResponse] = useState(null);
-  const [pendingWitnessSprites, setPendingWitnessSprites] = useState(null);
-
-  const triggerPressSequence = (statement) => {
-    setShowHoldIt(true);
-
-    setTimeout(() => {
-      setShowHoldIt(false);
-      const phoenixLines = Array.isArray(statement.pressDialogue) ? statement.pressDialogue : [statement.pressDialogue];
-      const xineLines = Array.isArray(statement.witnessResponse) ? statement.witnessResponse : [statement.witnessResponse];
-      const xineSprites = statement.witnessResponseSprites || Array(xineLines.length).fill("mocking");
-
-      setPendingWitnessResponse(xineLines);
-      setPendingWitnessSprites(xineSprites);
-      triggerDialogue(phoenixLines, "Phoenix");
-    }, 900);
-  };
-
-  const handleNextDialogueWithWitness = () => {
-    if (dialogueIndex < dialogueQueue.length - 1) {
-      if (!isMuted) selectSound.play();
-      setDialogueIndex((prev) => prev + 1);
-      setKeyCounter((prev) => prev + 1);
-    } else if (pendingWitnessResponse) {
-      if (!isMuted) selectSound.play();
-      const xineLines = pendingWitnessResponse;
-      const xineSprites = pendingWitnessSprites;
-      setPendingWitnessResponse(null);
-      setPendingWitnessSprites(null);
-      triggerDialogue(xineLines, "Xine Ohp", false, null, xineSprites);
-    } else if (pendingCrossExamActivation) {
-      if (!isMuted) selectSound.play();
-      setPendingCrossExamActivation(false);
-      setIsCrossExamActive(true);
-      setTimeout(() => {
-        scrollToCrossExam();
-      }, 150);
+  const handleInteractApexCert = () => {
+    if (hasUnreadDialogue) return;
+    playSfx();
+    const alreadyUnlocked = unlockedObjects.includes(APEX_CERT_WALL.id);
+    if (!alreadyUnlocked) {
+      setUnlockedObjects((prev) => [...prev, APEX_CERT_WALL.id]);
+      playScript(APEX_CERT_WALL.dialogue, null, APEX_CERT_WALL.evidence);
     } else {
-      setIsMapDialogueActive(false);
+      openCertModal(0);
     }
   };
 
-  const handlePresentEvidence = (statement) => {
-    if (!isCrossExamActive) return;
+  const handleInteractJapCert = () => {
+    if (hasUnreadDialogue) return;
+    playSfx();
+    const alreadyUnlocked = unlockedObjects.includes(JAP_CERT_WALL.id);
+    if (!alreadyUnlocked) {
+      setUnlockedObjects((prev) => [...prev, JAP_CERT_WALL.id]);
+      playScript(JAP_CERT_WALL.dialogue, null, JAP_CERT_WALL.evidence);
+    } else {
+      playScript(JAP_CERT_WALL.dialogue);
+    }
+  };
 
-    const targetStatement = statement || testimonyStatements[statementIndex];
-    if (!targetStatement) return;
+  const handleInteractObject = (obj) => {
+    if (hasUnreadDialogue) return;
+    playSfx();
+    if (obj.addToCourtRecord) {
+      const alreadyUnlocked = unlockedObjects.includes(obj.id);
+      setUnlockedObjects((prev) => (prev.includes(obj.id) ? prev : [...prev, obj.id]));
+      playScript(obj.dialogue, null, !alreadyUnlocked ? obj.evidence : null);
+      return;
+    }
+    playScript(obj.dialogue);
+  };
 
-    // Scroll to cross-examination section immediately upon clicking PRESENT or pressing R
-    scrollToCrossExam();
-
-    setShowObjection(true);
-
-    setTimeout(() => {
-      setShowObjection(false);
-      if (selectedItem?.id === targetStatement.contradictoryItem) {
-        const correctReaction = Array.isArray(targetStatement.correctWitnessReaction)
-          ? targetStatement.correctWitnessReaction
-          : [targetStatement.correctWitnessReaction];
-        const correctSprites = targetStatement.correctWitnessSprites || Array(correctReaction.length).fill("shocked");
-
-        triggerDialogue([
-          `OBJECTION! ${selectedItem.title} directly contradicts this statement!`,
-          "The evidence clearly proves otherwise!"
-        ], "Phoenix", false, correctReaction, correctSprites);
-      } else {
-        const wrongReaction = Array.isArray(targetStatement.wrongWitnessReaction)
-          ? targetStatement.wrongWitnessReaction
-          : [targetStatement.wrongWitnessReaction];
-        const wrongSprites = targetStatement.wrongWitnessSprites || Array(wrongReaction.length).fill("mocking");
-
-        triggerDialogue([
-          `OBJECTION!`,
-          `...Hmm, presenting ${selectedItem?.title || "this evidence"} doesn't seem to contradict this specific statement.`,
-          "Re-check the evidence!"
-        ], "Phoenix", false, wrongReaction, wrongSprites);
-      }
-    }, 900);
+  const handleCheckItem = (item) => {
+    if (!item) return;
+    playSfx();
+    setIsRecordOpen(false);
+    if (item.isContactTrigger) {
+      setIsContactOpen(true);
+      return;
+    }
+    if (item.isCertModalTrigger) {
+      openCertModal(0);
+      return;
+    }
+    triggerShout("TAKE THAT!", () => {
+      playScript(item.inspectDialogue);
+    });
   };
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      const isTyping = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
-      if (isTyping) return;
-
-      if (e.key === "q" || e.key === "Q") {
-        scrollToCourtRecord();
-      }
-
-      if ((e.key === "r" || e.key === "R") && isCrossExamActive) {
-        handlePresentEvidence(testimonyStatements[statementIndex]);
-      }
-
-      if (e.key === " " || e.key === "Enter") {
-        if (hasNextLine || pendingWitnessResponse || pendingCrossExamActivation || isMapDialogueActive) {
-          e.preventDefault();
-          handleNextDialogueWithWitness();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMuted, isCrossExamActive, statementIndex, selectedItem, hasNextLine, dialogueIndex, dialogueQueue, pendingWitnessResponse, pendingCrossExamActivation, isMapDialogueActive]);
+    if (isRecordOpen || isContactOpen || isCertOpen || hasUnreadDialogue) {
+      setHideCursorSprite(false);
+      setHoveredObject(null);
+    }
+  }, [isRecordOpen, isContactOpen, isCertOpen, hasUnreadDialogue]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 500) {
-        setShowCharacter(true);
-      } else {
-        setShowCharacter(false);
+    if (selectedIndex >= activeList.length) {
+      setSelectedIndex(0);
+    }
+  }, [activeList.length, selectedIndex]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (e.key === "Escape") {
+        if (showEvidenceSlide) {
+          dismissEvidenceSlide();
+          return;
+        }
+        setIsRecordOpen(false);
+        setIsContactOpen(false);
+        setIsCertOpen(false);
+        return;
+      }
+
+      if (showEvidenceSlide) {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          dismissEvidenceSlide();
+        }
+        return;
+      }
+
+      if (hasUnreadDialogue) {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          advanceDialogue();
+        }
+        return;
+      }
+
+      if (e.key === "q" || e.key === "Q" || e.key === "Tab") {
+        e.preventDefault();
+        playSfx();
+        setIsRecordOpen((prev) => !prev);
+      } else if (isCertOpen) {
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          stepCertSlide(1);
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          stepCertSlide(-1);
+        }
+      } else if (isRecordOpen) {
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          playSfx();
+          setSelectedIndex((prev) => (prev + 1) % activeList.length);
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          playSfx();
+          setSelectedIndex((prev) => (prev - 1 + activeList.length) % activeList.length);
+        } else if (e.key === "w" || e.key === "W") {
+          toggleRecordTab();
+        } else if (e.key === "e" || e.key === "E") {
+          handleCheckItem(selectedItem);
+        }
+      } else if (e.key === " " || e.key === "Enter") {
+        if (hasNextText) {
+          e.preventDefault();
+          advanceDialogue();
+        }
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    isCertOpen,
+    isRecordOpen,
+    recordTab,
+    selectedIndex,
+    activeList,
+    hasNextText,
+    hasUnreadDialogue,
+    showEvidenceSlide,
+    pendingEvidenceReveal,
+    isTyping,
+    isMuted,
+  ]);
+
+  const handleContactSubmit = (e) => {
+    e.preventDefault();
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
+      setIsContactOpen(false);
+      triggerShout("HOLD IT!", () => {
+        playScript([
+          {
+            speaker: "Phoenix",
+            sprite: "serious",
+            text: "Hold it! Please fill in your name, email, and message before sending!"
+          }
+        ]);
+      });
+      return;
+    }
+    setContactSent(true);
+    playSfx();
+  };
 
   return (
-    <div className="min-h-screen w-full bg-[#0b132b] text-white font-aceUi flex flex-col justify-between p-4 sm:p-6 md:p-8 select-none relative pb-52 sm:pb-60 overflow-x-hidden">
-      {showTakeThat && (
-        <div className="fixed inset-0 w-screen h-screen z-[100] flex items-center justify-center pointer-events-none overflow-hidden">
-          {!imgTakeThatError ? (
-            <img
-              src="/Interjections/take_that.png"
-              alt="TAKE THAT!"
-              onError={() => setImgTakeThatError(true)}
-              className="w-full h-full object-contain select-none animate-[courtShoutSharp_0.25s_steps(4,end)_forwards]"
-            />
-          ) : (
-            <div className="animate-[courtShoutSharp_0.25s_steps(4,end)_forwards] text-center">
-              <h1 className="text-5xl sm:text-7xl md:text-9xl font-black italic tracking-tighter text-amber-400 bg-red-600 px-8 py-4 md:px-12 md:py-6 border-[8px] md:border-[12px] border-yellow-300 -rotate-6 transform">
-                TAKE THAT!
-              </h1>
-            </div>
-          )}
+    <div
+      className={`${
+        useNativeCursor ? "ace-native-cursor" : "ace-custom-cursor"
+      } h-[100dvh] w-screen overflow-hidden bg-[#060b16] text-slate-100 flex flex-col select-none font-sans relative`}
+    >
+      <style>{ACE_CSS}</style>
+      <DesktopCursorSprite hidden={useNativeCursor} />
+
+      {/* FULL-SCREEN STRETCHED BACKGROUND */}
+      <img
+        src="/office_background.webp"
+        alt="Wright & Co. Law Office"
+        className="fixed inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
+      />
+      <div className="fixed inset-0 z-0 bg-gradient-to-t from-[#050a14]/70 via-transparent to-slate-950/25 pointer-events-none" />
+
+      {/* INTERJECTION SHOUT OVERLAY */}
+      {shoutBanner && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 pointer-events-none">
+          <div
+            className={`px-10 py-5 border-8 font-black italic text-5xl sm:text-7xl md:text-8xl tracking-tighter uppercase shadow-2xl transform -rotate-6 animate-bounce ${
+              shoutBanner === "HOLD IT!"
+                ? "bg-blue-700 text-amber-300 border-cyan-300"
+                : "bg-amber-500 text-slate-950 border-white"
+            }`}
+          >
+            {shoutBanner}
+          </div>
         </div>
       )}
 
-      {showHoldIt && (
-        <div className="fixed inset-0 w-screen h-screen z-[100] flex items-center justify-center pointer-events-none overflow-hidden">
-          {!imgHoldItError ? (
-            <img
-              src="/Interjections/hold_it.png"
-              alt="HOLD IT!"
-              onError={() => setImgHoldItError(true)}
-              className="w-full h-full object-contain select-none animate-[courtShoutSharp_0.25s_steps(4,end)_forwards]"
-            />
-          ) : (
-            <div className="animate-[courtShoutSharp_0.25s_steps(4,end)_forwards] text-center">
-              <h1 className="text-5xl sm:text-7xl md:text-9xl font-black italic tracking-tighter text-amber-300 bg-blue-700 px-8 py-4 md:px-12 md:py-6 border-[8px] md:border-[12px] border-cyan-300 -rotate-3 transform">
-                HOLD IT!
-              </h1>
-            </div>
-          )}
-        </div>
-      )}
-
-      {showObjection && (
-        <div className="fixed inset-0 w-screen h-screen z-[100] flex items-center justify-center pointer-events-none overflow-hidden">
-          {!imgObjectionError ? (
-            <img
-              src="/Interjections/objection.png"
-              alt="OBJECTION!"
-              onError={() => setImgObjectionError(true)}
-              className="w-full h-full object-contain select-none animate-[courtShoutSharp_0.25s_steps(4,end)_forwards]"
-            />
-          ) : (
-            <div className="animate-[courtShoutSharp_0.25s_steps(4,end)_forwards] text-center">
-              <h1 className="text-5xl sm:text-7xl md:text-9xl font-black italic tracking-tighter text-white bg-red-700 px-8 py-4 md:px-12 md:py-6 border-[8px] md:border-[12px] border-amber-400 -rotate-6 transform">
-                OBJECTION!
-              </h1>
-            </div>
-          )}
-        </div>
-      )}
-
-      <style>{`
-        @keyframes courtShoutSharp {
-          0% { transform: scale(1.5) rotate(-8deg); opacity: 0; }
-          33% { transform: scale(0.95) rotate(3deg); opacity: 1; }
-          66% { transform: scale(1.05) rotate(-1deg); opacity: 1; }
-          100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spriteTransition {
-          0% { opacity: 0; transform: translateY(8px) scale(0.98); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-      `}</style>
-
-      <header className="w-full flex items-center justify-between border-b border-cyan-500/30 pb-4 z-20">
-        <div className="flex items-center gap-2 font-black text-amber-400 tracking-wider text-base md:text-lg">
-          <img src="/Evidence/badge.png" alt="Badge Logo" className="w-6 h-6 object-contain inline-block drop-shadow" />
-          <span>DEFENSE</span>
+      {/* TOP BAR */}
+      <header
+        onMouseEnter={() => setHideCursorSprite(true)}
+        onMouseLeave={() => setHideCursorSprite(false)}
+        className={`relative h-14 shrink-0 bg-slate-950/95 border-b border-cyan-500/30 px-4 sm:px-6 flex items-center justify-between z-30 ${
+          hasUnreadDialogue ? "pointer-events-none opacity-60" : ""
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <img
+            src="/Evidence/badge.png"
+            alt="Badge"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+            className="w-7 h-7 object-contain"
+          />
+          <div>
+            <h1 className="text-sm sm:text-base font-black tracking-wider text-amber-400 uppercase leading-none">
+              SHREESH // WRIGHT &amp; CO. OFFICE
+            </h1>
+            <p className="text-[11px] font-mono text-slate-400 mt-0.5">
+              DESK &amp; DOSSIERS • {unlockedObjects.length}/{TOTAL_RECORD_CLUES} CLUES
+            </p>
+          </div>
         </div>
 
-        <nav className="hidden md:flex items-center gap-10 text-sm font-black tracking-widest text-slate-300">
-          <a href="#home" className="hover:text-amber-400 transition-colors text-amber-400">HOME</a>
-          <button onClick={scrollToCourtRecord} className="hover:text-amber-400 transition-colors uppercase font-black cursor-pointer">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            disabled={hasUnreadDialogue}
+            onClick={() => {
+              playSfx();
+              setIsRecordOpen(true);
+            }}
+            className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5"
+          >
+            <span className="hidden sm:inline bg-cyan-950 text-cyan-200 px-1.5 py-0.5 rounded text-[10px] font-mono border border-cyan-400/40">
+              Q
+            </span>
             COURT RECORD
           </button>
-          <button onClick={scrollToHiringForm} className="hover:text-amber-400 transition-colors uppercase font-black cursor-pointer">
-            HIRING FORM
-          </button>
-        </nav>
 
-        <div className="flex items-center gap-4">
           <button
+            type="button"
+            disabled={hasUnreadDialogue}
+            onClick={() => {
+              playSfx();
+              setContactSent(false);
+              setIsContactOpen(true);
+            }}
+            className="hidden sm:inline-flex px-3 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 font-bold text-xs sm:text-sm border border-amber-500/40 cursor-pointer"
+          >
+            CONTACT
+          </button>
+
+          <button
+            type="button"
+            disabled={hasUnreadDialogue}
             onClick={() => setIsMuted(!isMuted)}
-            className="rounded border border-slate-700 p-2 text-sm hover:border-amber-400 text-slate-300 cursor-pointer"
-            title="Toggle Audio"
+            className="w-8 h-8 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-sm hover:border-amber-400 cursor-pointer"
+            title={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? "🔇" : "🔊"}
           </button>
         </div>
       </header>
 
-      <main 
-        id="home"
-        className="flex-1 flex flex-col justify-between my-4 w-full max-w-6xl mx-auto rounded-xl border border-amber-500/20 relative overflow-hidden bg-cover bg-[32%_top] sm:bg-top bg-no-repeat min-h-[calc(100vh-180px)] p-4 md:p-6"
-        style={{ backgroundImage: "url('/courtroom-bg.jpg')" }}
-      >
-        <div className="relative z-10 w-full flex flex-row items-start justify-between gap-4">
-          <div className="border-2 border-cyan-500/40 bg-slate-950/85 backdrop-blur-md p-2.5 rounded-lg shadow-2xl">
-            <span className="block text-xs font-aceHeader font-bold text-cyan-400 mb-1 border-b border-cyan-900 pb-0.5 uppercase tracking-wider">
+      {/* LAW OFFICE STAGE */}
+      <main className="flex-1 relative flex flex-col justify-between z-10">
+        {/* WALL CERTIFICATES + BACKGROUND OBJECT HOTSPOTS */}
+        {!isRecordOpen && !isContactOpen && !isCertOpen && (
+          <div className="fixed inset-x-0 top-14 bottom-[var(--dlg-h)] z-10 pointer-events-none">
+            {/* JLPT N5 WALL CERTIFICATE (CIRCLED BOOKSHELF RECESS) */}
+            <div
+              style={JAP_CERT_WALL.style}
+              onMouseEnter={() => {
+                if (hasUnreadDialogue) return;
+                setHoveredObject(JAP_CERT_WALL.id);
+                setHideCursorSprite(true);
+              }}
+              onMouseLeave={() => {
+                setHoveredObject(null);
+                setHideCursorSprite(false);
+              }}
+              className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
+            >
+              {!hasUnreadDialogue && hoveredObject === JAP_CERT_WALL.id && (
+                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                  {JAP_CERT_WALL.label}
+                  {unlockedObjects.includes(JAP_CERT_WALL.id) ? " ✓" : " +RECORD"}
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={hasUnreadDialogue}
+                onClick={handleInteractJapCert}
+                className={`w-full h-full block overflow-hidden cursor-pointer transition-opacity duration-150 ${
+                  !hasUnreadDialogue && hoveredObject === JAP_CERT_WALL.id ? "ring-2 ring-amber-300" : ""
+                }`}
+                aria-label={JAP_CERT_WALL.label}
+              >
+                <img
+                  src={JAP_CERT_WALL.image}
+                  alt={JAP_CERT_WALL.label}
+                  className="w-full h-full object-contain mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.06]"
+                />
+              </button>
+            </div>
+
+            {/* APEXPLANET WALL CERTIFICATE */}
+            <div
+              style={APEX_CERT_WALL.style}
+              onMouseEnter={() => {
+                if (hasUnreadDialogue) return;
+                setHoveredObject(APEX_CERT_WALL.id);
+                setHideCursorSprite(true);
+              }}
+              onMouseLeave={() => {
+                setHoveredObject(null);
+                setHideCursorSprite(false);
+              }}
+              className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
+            >
+              {!hasUnreadDialogue && hoveredObject === APEX_CERT_WALL.id && (
+                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                  {APEX_CERT_WALL.label}
+                  {unlockedObjects.includes(APEX_CERT_WALL.id) ? " • INSPECT" : " +RECORD"}
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={hasUnreadDialogue}
+                onClick={handleInteractApexCert}
+                style={{
+                  transform: "perspective(700px) rotateY(7deg) rotateX(1deg)",
+                }}
+                className={`w-full h-full block overflow-hidden cursor-pointer focus:outline-none ${
+                  !hasUnreadDialogue && hoveredObject === APEX_CERT_WALL.id
+                    ? "ring-2 ring-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
+                    : ""
+                }`}
+                aria-label={APEX_CERT_WALL.label}
+              >
+                <img
+                  src={APEX_CERT_WALL.image}
+                  alt={APEX_CERT_WALL.label}
+                  className="w-full h-full object-fill mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.05]"
+                />
+              </button>
+            </div>
+
+            {OFFICE_OBJECTS.map((obj) => {
+              const isUnlocked = unlockedObjects.includes(obj.id);
+              const isHovered = !hasUnreadDialogue && hoveredObject === obj.id;
+              return (
+                <div
+                  key={obj.id}
+                  style={obj.style}
+                  onMouseEnter={() => {
+                    if (hasUnreadDialogue) return;
+                    setHoveredObject(obj.id);
+                    setHideCursorSprite(true);
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredObject(null);
+                    setHideCursorSprite(false);
+                  }}
+                  className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
+                >
+                  {isHovered && (
+                    <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-cyan-400/70 text-[11px] font-mono font-bold text-cyan-200 whitespace-nowrap shadow-lg">
+                      {obj.label}
+                      {obj.addToCourtRecord ? (isUnlocked ? " ✓" : " +RECORD") : ""}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={hasUnreadDialogue}
+                    onClick={() => handleInteractObject(obj)}
+                    className={`w-full h-full rounded-md transition-shadow duration-150 cursor-pointer ${
+                      isHovered
+                        ? "ring-2 ring-cyan-300/90 bg-cyan-400/10"
+                        : "hover:ring-1 hover:ring-amber-300/50"
+                    }`}
+                    aria-label={`Inspect ${obj.label}`}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* TOP STAGE OVERLAY: DOSSIER LINKS */}
+        <div className="absolute top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-start justify-between pointer-events-none">
+          <div
+            onMouseEnter={() => setHideCursorSprite(true)}
+            onMouseLeave={() => setHideCursorSprite(false)}
+            className={`bg-slate-950/80 border border-cyan-500/40 backdrop-blur-md rounded-lg px-3.5 py-2.5 shadow-xl ${
+              hasUnreadDialogue ? "pointer-events-none opacity-60" : "pointer-events-auto"
+            }`}
+          >
+            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1">
               Connections
-            </span>
-            <div className="flex flex-col gap-1 text-sm font-semibold text-slate-200">
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 p-1 rounded hover:bg-slate-800 hover:text-amber-400 transition-colors">
-                <span>📦</span> Github
+            </p>
+            <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold">
+              <a
+                href="https://github.com/SKA-2007"
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={hasUnreadDialogue ? -1 : 0}
+                className="hover:text-amber-400 transition-colors"
+              >
+                GitHub ↗
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 p-1 rounded hover:bg-slate-800 hover:text-amber-400 transition-colors">
-                <span>💼</span> Linkedin
+              <span className="text-slate-700">|</span>
+              <a
+                href="https://www.linkedin.com/in/shreesh-kirubanandhan-a-563b6a328"
+                target="_blank"
+                rel="noreferrer"
+                tabIndex={hasUnreadDialogue ? -1 : 0}
+                className="hover:text-amber-400 transition-colors"
+              >
+                LinkedIn ↗
               </a>
-              <a href="https://discord.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 p-1 rounded hover:bg-slate-800 hover:text-amber-400 transition-colors">
-                <span>💬</span> Discord
-              </a>
+              <span className="text-slate-700">|</span>
+              <button
+                type="button"
+                disabled={hasUnreadDialogue}
+                onClick={() => {
+                  playSfx();
+                  setIsContactOpen(true);
+                }}
+                className="hover:text-amber-400 transition-colors cursor-pointer"
+              >
+                Contact
+              </button>
             </div>
           </div>
+        </div>
 
-          <div className="text-right bg-slate-950/60 backdrop-blur-sm px-4 py-2 rounded-lg border border-amber-500/30">
-            <h2 className="text-xs sm:text-sm font-aceHeader font-black tracking-widest text-amber-300 drop-shadow-md uppercase">
-              COURTROOM NO. 4
-            </h2>
-            <h3 className="text-lg sm:text-2xl md:text-3xl font-black tracking-wider text-white mt-0.5 drop-shadow-lg">
-              DEFENSE BENCH
-            </h3>
-          </div>
+        {/* PHOENIX SPRITE — ALWAYS VISIBLE, CLAMPED INSIDE VIEWPORT */}
+        <div
+          style={{
+            right: "clamp(225px, 8vw, 140px)",
+            maxWidth: "calc(100vw - 24px)",
+          }}
+          className={`fixed bottom-[calc(var(--dlg-h)_-_10px)] z-20 h-64 sm:h-[22rem] md:h-[29rem] flex items-end justify-end pointer-events-none origin-bottom transition-opacity duration-300 ${
+            currentLine.speaker === "Phoenix" ? "opacity-100" : "opacity-35"
+          }`}
+        >
+          <img
+            src="/Sprites/character.png"
+            alt="Phoenix"
+            className="h-full w-auto max-w-full -scale-x-100 object-contain object-bottom drop-shadow-[0_18px_28px_rgba(0,0,0,0.92)]"
+          />
         </div>
       </main>
 
-      <AceAttorneyCourtRecord 
-        sectionRef={courtRecordRef} 
-        playSelect={() => !isMuted && selectSound.play()} 
-        onCheck={handleCheck}
-        isInCourtRecord={isInCourtRecord}
-        setIsInCourtRecord={setIsInCourtRecord}
-        selectedItem={selectedItem}
-        setSelectedItem={setSelectedItem}
-      />
+      {/* NEW EVIDENCE SLIDE-IN CARD (AUTO-SHOWN AT END OF DIALOGUE) */}
+      {showEvidenceSlide && pendingEvidenceReveal && (
+        <div className="fixed inset-0 z-40 bg-[#050a18]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 pb-[calc(var(--dlg-h)_+_16px)]">
+          <div
+            key={pendingEvidenceReveal.id}
+            className="ace-ui ace-slide-in w-full max-w-[1040px] bg-[#e2e8f0] rounded-xl border-2 border-[#cbd5e1] shadow-[0_18px_45px_rgba(0,0,0,0.85)]"
+          >
+            {/* Header strip */}
+            <div className="bg-[#dfe6ee] border-b-2 border-[#cdd6e1] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+              <div
+                style={{ clipPath: "polygon(0 0, 90% 0, 100% 100%, 0 100%)" }}
+                className="bg-[#0891b2] text-white font-extrabold text-xs sm:text-sm pl-5 pr-10 py-2 tracking-[0.2em] uppercase"
+              >
+                NEW EVIDENCE ADDED
+              </div>
+              <span className="ace-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-600">
+                COURT RECORD UPDATE
+              </span>
+            </div>
 
-      <EvidenceMapInspector
-        sectionRef={mapInspectorRef}
-        isMapChecked={isMapChecked}
-        isCrossExamActive={isCrossExamActive}
-        onNodeSelect={handleNodeSelect}
-        onMapMiss={handleMapMiss}
-        activeNodeId={activeMapNodeId}
-        isMuted={isMuted}
-        onPressStatement={triggerPressSequence}
-        statementIndex={statementIndex}
-        setStatementIndex={setStatementIndex}
-        setIsCrossExamInView={setIsCrossExamInView}
-        isMapDialogueActive={isMapDialogueActive}
-        setIsMapDialogueActive={setIsMapDialogueActive}
-      />
+            {/* Inner card */}
+            <div className="bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8">
+                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md min-h-[160px] sm:min-h-[220px] flex items-center justify-center p-4">
+                  <ItemPreview
+                    item={pendingEvidenceReveal}
+                    imgClass="max-h-40 sm:max-h-52 max-w-full"
+                  />
+                </div>
 
-      <LawyerHiringForm onHoldIt={handleHoldIt} sectionRef={hiringFormRef} />
+                <div className="sm:col-span-8 flex flex-col min-w-0">
+                  <div className="bg-[#ffd740] border-b-2 border-[#f0b90b] px-5 py-2.5 mb-3 rounded-[2px]">
+                    <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-wide truncate">
+                      {pendingEvidenceReveal.title}
+                    </h2>
+                  </div>
 
-      <div className={`fixed bottom-[110px] sm:bottom-[130px] md:bottom-[150px] left-1 sm:left-6 md:left-12 h-44 sm:h-60 md:h-80 lg:h-96 z-20 pointer-events-none flex items-end transition-opacity duration-300 ${showCharacter ? "opacity-100" : "opacity-0"}`}>
-        <img src="/Sprites/character.png" alt="Phoenix Wright" className="h-full w-auto object-contain object-bottom drop-shadow-[0_12px_15px_rgba(0,0,0,0.8)]" />
-      </div>
+                  <div className="ace-scroll max-h-[104px] pr-1 pb-2 text-slate-800 text-sm sm:text-lg font-medium leading-relaxed border-b border-dotted border-slate-400">
+                    {pendingEvidenceReveal.summary}
+                  </div>
 
-      <div className={`fixed bottom-[110px] sm:bottom-[130px] md:bottom-[150px] right-1 sm:right-6 md:right-12 h-44 sm:h-60 md:h-80 lg:h-96 z-20 pointer-events-none flex items-end transition-opacity duration-300 ${isCrossExamActive && isCrossExamInView ? "opacity-100" : "opacity-0"}`}>
-        <img 
-          key={currentWitnessSprite}
-          src={`/Sprites/Witness/${currentWitnessSprite}.png`} 
-          alt={`Xine Ohp - ${currentWitnessSprite}`} 
-          onError={(e) => { e.target.src = "/Sprites/character_right.png"; }}
-          className="h-full w-auto object-contain object-bottom drop-shadow-[0_12px_15px_rgba(0,0,0,0.8)] -scale-x-100 animate-[spriteTransition_0.25s_ease-out]"
-        />
-      </div>
+                  <p className="ace-mono mt-2 py-2 text-xs sm:text-base text-slate-600 whitespace-pre-line leading-relaxed tracking-wide border-b border-dotted border-slate-400">
+                    {pendingEvidenceReveal.specs}
+                  </p>
+                </div>
+              </div>
 
-      <div className="fixed bottom-0 left-0 right-0 w-full z-50 px-2 sm:px-4 md:px-6 pb-2 sm:pb-3">
-        <div 
-          onClick={() => {
-            if (hasNextLine || pendingWitnessResponse || pendingCrossExamActivation || isMapDialogueActive) {
-              handleNextDialogueWithWitness();
-            }
-          }}
-          className="w-full bg-slate-950/95 border-t-2 border-cyan-500/50 p-4 sm:p-6 md:p-8 relative min-h-[160px] sm:min-h-[180px] md:min-h-[190px] shadow-2xl flex flex-col justify-between backdrop-blur-md cursor-pointer select-none rounded-t-lg"
+              <div className="mt-5 flex items-center justify-end">
+                <button
+                  type="button"
+                  onClick={dismissEvidenceSlide}
+                  className="flex items-center gap-2 bg-[#0e7490] hover:bg-[#0c5e75] text-white text-xs sm:text-sm font-bold pl-3 pr-4 py-2 rounded-sm cursor-pointer transition-colors"
+                >
+                  <span>NEXT</span>
+                  <span className="text-[#ffd740] font-black">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* COURT RECORD MODAL */}
+      {isRecordOpen && (
+        <div
+          onClick={() => setIsRecordOpen(false)}
+          className="fixed inset-0 z-40 bg-[#050a18]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 pb-[calc(var(--dlg-h)_+_16px)]"
         >
-          <div className={`absolute -top-3.5 sm:-top-4 left-4 sm:left-8 md:left-12 border-2 text-white font-aceUi text-xs sm:text-sm md:text-base font-bold px-5 py-0.5 shadow-md flex items-center justify-center [clip-path:polygon(10%_0%,_90%_0%,_100%_50%,_90%_100%,_10%_100%,_0%_50%)] z-40 ${
-            activeSpeaker === "Xine Ohp" ? "bg-red-700 border-red-300" : "bg-cyan-600 border-cyan-300"
-          }`}>
-            {activeSpeaker}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="ace-ui w-full max-w-[1120px] max-h-full overflow-y-auto bg-[#e2e8f0] rounded-xl border-2 border-[#cbd5e1] shadow-[0_18px_45px_rgba(0,0,0,0.85)]"
+          >
+            {/* Header strip */}
+            <div className="bg-[#dfe6ee] border-b-2 border-[#cdd6e1] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+              <div
+                style={{ clipPath: "polygon(0 0, 90% 0, 100% 100%, 0 100%)" }}
+                className="bg-[#0891b2] text-white font-extrabold text-xs sm:text-sm pl-5 pr-10 py-2 tracking-[0.2em] uppercase"
+              >
+                {recordTab === "evidence" ? "Evidence" : "Profiles"}
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleRecordTab}
+                className="flex items-center gap-2 bg-[#0a7ea3] hover:bg-[#0c8fb8] text-white text-xs sm:text-sm font-bold pl-2 pr-3.5 py-1.5 rounded-sm border-2 border-[#22d3ee]/60 cursor-pointer transition-colors"
+              >
+                <span className="bg-[#052a3a] text-cyan-100 w-5 h-5 grid place-items-center rounded-sm text-[10px] font-black">
+                  W
+                </span>
+                <span>{recordTab === "evidence" ? "Profiles" : "Evidence"}</span>
+              </button>
+            </div>
+
+            {/* Inner card */}
+            <div className="bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 mb-6">
+                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md min-h-[160px] sm:min-h-[240px] flex items-center justify-center p-4">
+                  <ItemPreview item={selectedItem} imgClass="max-h-40 sm:max-h-52 max-w-full" />
+                </div>
+
+                <div className="sm:col-span-8 flex flex-col min-w-0">
+                  <div className="bg-[#ffd740] border-b-2 border-[#f0b90b] px-5 py-2.5 mb-3 rounded-[2px]">
+                    <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-wide truncate">
+                      {selectedItem.title}
+                    </h2>
+                  </div>
+
+                  <div className="ace-scroll h-[88px] sm:h-[96px] pr-1 pb-2 text-slate-800 text-sm sm:text-lg font-medium leading-relaxed border-b border-dotted border-slate-400">
+                    {selectedItem.summary}
+                  </div>
+
+                  <p className="ace-mono mt-2 py-2 text-xs sm:text-base text-slate-600 whitespace-pre-line leading-relaxed tracking-wide border-b border-dotted border-slate-400">
+                    {selectedItem.specs}
+                  </p>
+                </div>
+              </div>
+
+              {/* Slot bar */}
+              <div className="bg-[#2a6384] border-2 border-[#1c93b8] rounded-lg px-2 sm:px-3 py-3 flex items-center gap-1 sm:gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx();
+                    setSelectedIndex((prev) => (prev - 1 + activeList.length) % activeList.length);
+                  }}
+                  className="text-[#e8b923] hover:text-[#ffd84d] cursor-pointer shrink-0 px-1 transition-colors"
+                  aria-label="Previous item"
+                >
+                  <DoubleChevron dir="left" />
+                </button>
+
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3 flex-1 min-w-0">
+                  {Array.from({ length: SLOT_COUNT }).map((_, idx) => {
+                    const item = activeList[idx] || null;
+                    const isSelected = Boolean(item) && idx === selectedIndex;
+
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        disabled={!item}
+                        onClick={() => {
+                          if (!item) return;
+                          playSfx();
+                          setSelectedIndex(idx);
+                        }}
+                        className={`relative h-14 sm:h-auto sm:aspect-square rounded-[3px] flex items-center justify-center transition-colors ${
+                          item
+                            ? isSelected
+                              ? "bg-[#0d7fae] shadow-[0_0_14px_rgba(250,204,21,0.35)] cursor-pointer"
+                              : "bg-[#0c3b52] border border-[#1b6a88] hover:bg-[#12607f] cursor-pointer"
+                            : "bg-[#0c3447]/70 border border-[#164d66]/60 cursor-default"
+                        }`}
+                      >
+                        {isSelected && <Brackets />}
+                        {item && <ItemPreview item={item} imgClass="h-9 w-9 sm:h-14 sm:w-14" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx();
+                    setSelectedIndex((prev) => (prev + 1) % activeList.length);
+                  }}
+                  className="text-[#e8b923] hover:text-[#ffd84d] cursor-pointer shrink-0 px-1 transition-colors"
+                  aria-label="Next item"
+                >
+                  <DoubleChevron dir="right" />
+                </button>
+              </div>
+
+              {/* Action bar */}
+              <div className="mt-4 flex items-center justify-end gap-3">
+                {selectedItem.isCertModalTrigger && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx();
+                      setIsRecordOpen(false);
+                      openCertModal(0);
+                    }}
+                    className="px-4 py-2 bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs sm:text-sm font-bold rounded-sm cursor-pointer transition-colors"
+                  >
+                    VIEW FULL FRAME
+                  </button>
+                )}
+
+                {selectedItem.link && (
+                  <a
+                    href={selectedItem.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={playSfx}
+                    className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-sm transition-colors"
+                  >
+                    {selectedItem.linkLabel || "OPEN"} ↗
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => handleCheckItem(selectedItem)}
+                  className="flex items-center gap-2 bg-[#0e7490] hover:bg-[#0c5e75] text-white text-xs sm:text-sm font-bold pl-2 pr-4 py-2 rounded-sm cursor-pointer transition-colors"
+                >
+                  <span className="bg-[#052a3a] text-cyan-100 w-5 h-5 grid place-items-center rounded-sm text-[10px] font-black">
+                    E
+                  </span>
+                  <span>CHECK</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CERTIFICATE INSPECT MODAL (CAROUSEL + UNIQUE LINKS) */}
+      {isCertOpen && (
+        <div
+          onClick={() => setIsCertOpen(false)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-[#111827] border-2 border-amber-400/70 rounded-xl p-4 sm:p-6 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-widest text-amber-300">
+                  {activeCert.exhibitTag}
+                </p>
+                <h2 className="text-lg sm:text-2xl font-black text-white">
+                  {activeCert.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsCertOpen(false)}
+                className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-bold cursor-pointer"
+              >
+                ✕ CLOSE
+              </button>
+            </div>
+
+            <div className="bg-black rounded-lg overflow-hidden border border-slate-700 flex items-center justify-center">
+              <img
+                src={activeCert.image}
+                alt={activeCert.label}
+                className="max-h-[54dvh] w-auto object-contain"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => stepCertSlide(-1)}
+                  aria-label="Previous certificate"
+                  className="px-3.5 py-2 rounded bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-amber-300 font-mono text-sm font-bold cursor-pointer transition-colors"
+                >
+                  ← PREV
+                </button>
+                <span className="text-xs font-mono text-slate-300 px-1">
+                  {certSlideIndex + 1} / {CERT_EXHIBITS.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => stepCertSlide(1)}
+                  aria-label="Next certificate"
+                  className="px-3.5 py-2 rounded bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-amber-300 font-mono text-sm font-bold cursor-pointer transition-colors"
+                >
+                  NEXT →
+                </button>
+              </div>
+
+              <a
+                href={activeCert.link}
+                target="_blank"
+                rel="noreferrer"
+                onClick={playSfx}
+                className="px-4 py-2 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono text-xs sm:text-sm font-black uppercase tracking-wide transition-colors"
+              >
+                {activeCert.linkLabel} ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BOTTOM DIALOGUE TEXTBOX */}
+      <footer
+        onMouseEnter={() => setHideCursorSprite(true)}
+        onMouseLeave={() => setHideCursorSprite(false)}
+        className="ace-ui relative shrink-0 z-30 h-[var(--dlg-h)] px-3 sm:px-6"
+      >
+        <div
+          onClick={advanceDialogue}
+          className="relative h-full cursor-pointer rounded-t-2xl border-2 border-b-0 border-[#1597bd] bg-gradient-to-b from-[#070d22] to-[#040815] shadow-[0_-10px_30px_rgba(2,132,199,0.18)]"
+        >
+          <SpeakerTag name={currentLine.speaker} />
+
+          <div className="h-full px-5 sm:px-8 pt-7 flex flex-col">
+            <div className="flex-1 flex items-center min-h-0">
+              <p className="text-[15px] sm:text-xl md:text-2xl text-slate-100 leading-snug tracking-[0.05em] font-normal">
+                <TypewriterText
+                  key={`${lineIdx}-${currentLine.text}`}
+                  text={currentLine.text}
+                  isMuted={isMuted}
+                  onTypingChange={setIsTyping}
+                  skipRef={skipTypingRef}
+                />
+              </p>
+            </div>
+
+            <div className="h-9 sm:h-11 border-t border-slate-800 flex items-center justify-end">
+              {hasNextText && (
+                <span
+                  aria-label="Next dialogue"
+                  className="text-[#e8b923] animate-pulse flex items-center"
+                >
+                  <DoubleChevron dir="right" />
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="mt-1 sm:mt-2 text-lg sm:text-2xl md:text-3xl font-aceDialogue text-slate-100 tracking-wider leading-relaxed min-h-[72px] sm:min-h-[84px] overflow-y-auto">
-            <TypeIt
-              key={`${keyCounter}-${dialogueIndex}`}
-              options={{ speed: 15, waitUntilVisible: true, cursor: false }}
-              getBeforeInit={(instance) => {
-                instance.type(currentText);
-                return instance;
-              }}
-              onCharacter={() => {
-                if (!isMuted) {
-                  if (blipSound.playing()) blipSound.stop();
-                  blipSound.play();
-                }
-              }}
-            />
-          </div>
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-1.5 rounded-t bg-slate-600/70" />
+        </div>
+      </footer>
 
-          <div className="w-full flex items-center justify-end gap-3 sm:gap-4 border-t border-slate-700/50 pt-2 mt-2 sm:mt-3 h-[44px]">
-            {!isInCourtRecord && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  scrollToCourtRecord();
-                }}
-                className="flex items-center gap-2 px-3 sm:px-4 py-1.5 bg-cyan-900/80 hover:bg-cyan-800 border border-cyan-500/50 rounded text-cyan-200 text-xs sm:text-sm font-bold tracking-wider transition-all shadow cursor-pointer active:scale-95"
-              >
-                <span className="hidden sm:inline-block bg-cyan-950 text-cyan-200 px-1.5 py-0.5 rounded text-xs border border-cyan-600 font-aceDialogue">
-                  Q
-                </span>
-                COURT RECORD
-              </button>
-            )}
+      {/* CONTACT MODAL */}
+      {isContactOpen && (
+        <div
+          onClick={() => setIsContactOpen(false)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg bg-[#fdfbf7] text-slate-900 border-4 border-slate-800 rounded-xl p-6 sm:p-8 shadow-2xl relative"
+          >
+            <button
+              type="button"
+              onClick={() => setIsContactOpen(false)}
+              className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 font-mono font-bold cursor-pointer"
+            >
+              ✕
+            </button>
 
-            {isCrossExamActive && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handlePresentEvidence(testimonyStatements[statementIndex]);
-                }}
-                className="flex items-center gap-2 px-3 sm:px-4 py-1.5 bg-red-800/90 hover:bg-red-700 border border-red-500/70 rounded text-white text-xs sm:text-sm font-bold tracking-wider transition-all shadow cursor-pointer active:scale-95 animate-[fadeIn_0.2s_ease-in-out]"
-              >
-                <span className="hidden sm:inline-block bg-red-950 text-red-200 px-1.5 py-0.5 rounded text-xs border border-red-600 font-aceDialogue">
-                  R
-                </span>
-                PRESENT
-              </button>
-            )}
+            <span className="text-xs font-mono font-bold uppercase tracking-widest text-amber-800">
+              DEFENSE RETAINER // DIRECT MESSAGE
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black uppercase mt-1">
+              Submit a Case Brief
+            </h2>
 
-            {(hasNextLine || pendingWitnessResponse || pendingCrossExamActivation || isMapDialogueActive) && (
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNextDialogueWithWitness();
-                }}
-                className="p-1 hover:scale-110 active:scale-95 transition-transform cursor-pointer animate-[fadeIn_0.2s_ease-in-out]"
-                title="Next Line"
-              >
-                <img src="/Sprites/select_arrow.png" alt="Next Arrow" className="w-7 h-7 sm:w-8 sm:h-8 object-contain drop-shadow scale-x-[-1] animate-pulse" />
-              </button>
+            {contactSent ? (
+              <div className="mt-6 p-6 rounded-lg bg-emerald-100 border-2 border-emerald-600 text-center space-y-3">
+                <div className="inline-block px-3 py-1 border-2 border-emerald-700 text-emerald-800 font-mono font-black uppercase text-sm rounded">
+                  VERDICT: RECEIVED
+                </div>
+                <p className="text-slate-800 text-sm sm:text-base">
+                  Thanks for reaching out, <strong>{contactForm.name}</strong>! Your message has been logged.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setContactSent(false);
+                    setIsContactOpen(false);
+                  }}
+                  className="px-5 py-2 bg-slate-900 text-amber-300 font-mono text-xs font-bold uppercase rounded cursor-pointer"
+                >
+                  Return to Office
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleContactSubmit} className="mt-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-mono font-bold uppercase text-slate-700 mb-1">
+                    Your Name / Company
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Alex Smith / Tech Corp"
+                    value={contactForm.name}
+                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                    className="w-full bg-white border border-slate-300 focus:border-cyan-600 rounded px-3 py-2 text-sm outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono font-bold uppercase text-slate-700 mb-1">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="e.g. alex@example.com"
+                    value={contactForm.email}
+                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                    className="w-full bg-white border border-slate-300 focus:border-cyan-600 rounded px-3 py-2 text-sm outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono font-bold uppercase text-slate-700 mb-1">
+                    Project Details / Message
+                  </label>
+                  <textarea
+                    rows={3}
+                    placeholder="Tell me about your project, ideas, or timeline..."
+                    value={contactForm.message}
+                    onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                    className="w-full bg-white border border-slate-300 focus:border-cyan-600 rounded px-3 py-2 text-sm outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 font-mono text-xs font-bold uppercase tracking-widest rounded shadow cursor-pointer"
+                >
+                  Send Message
+                </button>
+              </form>
             )}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
