@@ -35,9 +35,9 @@ const CERT_EXHIBITS = [
 ];
 
 // --- WALL CERTIFICATE PLACEMENTS ---
-const APEX_CERT_WALL = {
-  id: "apex_cert",
-  label: "ApexPlanet Certificate",
+const CERT_WALL = {
+  id: "cert",
+  label: "Internship Certificates",
   image: "/Evidence/cert.webp",
   style: {
     left: "81.4%",
@@ -46,13 +46,13 @@ const APEX_CERT_WALL = {
     height: "28%",
   },
   evidence: {
-    id: "apex_cert",
-    title: "ApexPlanet Internship Certificate",
+    id: "cert",
+    title: "Internship Certificates",
     image: "/Evidence/apexcert.webp",
     fallbackIcon: "📜",
     summary:
-      "Certificate of Completion for the virtual internship in Web Developer in PHP & MySQL at ApexPlanet Software Pvt. Ltd. (Jan 1 – Feb 14, 2026).",
-    specs: "ID: APSPL2526054\nStack: PHP • MySQL • Web Development",
+      "Certificates of Completion for the virtual internships in Web Developer at ApexPlanet Software Pvt. Ltd. and VaultofCodes.",
+    specs: "Stacks:\n • PHP • MySQL • HTML • CSS • JavaScript \n• Web Development",
     isCertModalTrigger: true,
     inspectDialogue: [
       { speaker: "Phoenix", sprite: "smiling", text: "That's the framed ApexPlanet Software certificate hanging right on the office wall." },
@@ -77,13 +77,13 @@ const JAP_CERT_WALL = {
   },
   evidence: {
     id: "jap_cert_wall",
-    title: "JLPT N5 Japanese Proficiency Certificate",
-    image: "/Evidence/jap_cer_wall.webp",
+    title: "JLPT N5 Proficiency Certificate",
+    image: "/Evidence/jap_cert_front.webp",
     fallbackIcon: "🇯🇵",
     summary:
       "Framed JLPT N5 certificate mounted in the bookshelf recess beside the office plant.",
     specs: "Level: JLPT N5\nLocation: Bookshelf Alcove Wall",
-    link: "/Files/JLPT N5 Certificate.pdf",
+    link: "https://lnkd.in/p/gH5gPVZ2",
     linkLabel: "Certificate",
     inspectDialogue: [
       { speaker: "Phoenix", sprite: "smiling", text: "That framed N5 certificate fits right into the bookshelf recess." }
@@ -95,96 +95,36 @@ const JAP_CERT_WALL = {
   ]
 };
 
-// --- BACKGROUND INTERACTIVE OBJECTS ---
-const OFFICE_OBJECTS = [
-  {
-    id: "office_typewriter",
-    label: "Typewriter & Side Desk",
-    style: { left: "11.5%", top: "53%", width: "9.5%", height: "18%" },
-    addToCourtRecord: true,
-    evidence: {
-      id: "office_typewriter",
-      title: "Vintage Desk Typewriter",
-      image: "/Evidence/paper.png",
-      fallbackIcon: "⌨️",
-      summary: "Found on the left alcove desk. A reminder that clean documentation and structured specs outlast trends.",
-      specs: "Origin: Wright & Co. Side Alcove\nNote: Drafts, Architecture Notes & Changelogs",
-      link: "https://github.com",
-      linkLabel: "Notes",
-      inspectDialogue: [
-        { speaker: "Phoenix", sprite: "normal", text: "Old-school keys, same rule as modern code: every line should have a clear purpose." }
-      ]
-    },
-    dialogue: [
-      { speaker: "Phoenix", sprite: "normal", text: "That typewriter on the side desk has seen plenty of late-night drafts." },
-      { speaker: "Phoenix", sprite: "smiling", text: "I've logged it in the Court Record—check it anytime if you want to see how I structure specs." }
-    ]
+// --- DESK & ROOM PROPS (INTERACTIVE ONLY, NOT ADDED TO COURT RECORD) ---
+const TYPEWRITER_OBJECT = {
+  id: "typewriter",
+  label: "Typewriter",
+  style: {
+    left: "12.8%",
+    top: "65.3%",
+    width: "5%",
+    height: "10%",
   },
-  {
-    id: "bookshelves",
-    label: "Case Law & Systems Shelves",
-    style: { left: "26.5%", top: "22%", width: "5.2%", height: "54%" },
-    addToCourtRecord: false,
-    dialogue: [
-      { speaker: "Phoenix", sprite: "serious", text: "Operating systems, networking, databases, and state machines—half of engineering is knowing where to look." }
-    ]
+  dialogue: [
+    { speaker: "Phoenix", sprite: "normal", text: "Clack-clack-clack... still jammed on the 'Q' key, just like last week." },
+    { speaker: "Phoenix", sprite: "smiling", text: "Good for drafting opening statements, not worth logging as evidence." }
+  ]
+};
+
+const WINDOW_OBJECT = {
+  id: "window",
+  label: "Office Window",
+  style: {
+    left: "48.5%",
+    top: "29%",
+    width: "26%",
+    height: "37%",
   },
-  {
-    id: "office_lamp",
-    label: "Desk Lamp & Rotary Phone",
-    style: { left: "48.5%", top: "48%", width: "11.5%", height: "17%" },
-    addToCourtRecord: true,
-    evidence: {
-      id: "office_lamp",
-      title: "Green Banker's Lamp",
-      image: "/Evidence/badge.png",
-      fallbackIcon: "🏮",
-      summary: "Illuminates the main desk during long debugging sessions and late-evening builds.",
-      specs: "Origin: Center Desk\nStatus: Active • Zero-Downtime Focus",
-      link: "https://github.com",
-      linkLabel: "GitHub",
-      inspectDialogue: [
-        { speaker: "Phoenix", sprite: "smiling", text: "Nothing beats a green lamp when you're tracking down an off-by-one bug at midnight." }
-      ]
-    },
-    dialogue: [
-      { speaker: "Phoenix", sprite: "normal", text: "The rotary phone hasn't rung all morning, which means production is behaving... for now." },
-      { speaker: "Phoenix", sprite: "smiling", text: "I added the desk lamp to the Court Record too." }
-    ]
-  },
-  {
-    id: "office_certificates",
-    label: "Framed Credentials",
-    style: { left: "82.2%", top: "29%", width: "5.2%", height: "27%" },
-    addToCourtRecord: true,
-    evidence: {
-      id: "office_certificates",
-      title: "Framed Office Credentials",
-      image: "/Evidence/certificate.png",
-      fallbackIcon: "📜",
-      summary: "Mounted near the entryway: proof of coursework, JLPT study milestones, and consistent engineering reps.",
-      specs: "Origin: Entryway Wall\nMilestones: NPTEL OS • JLPT N5/N4 Track",
-      link: "/Files/JLPT N5 Certificate.pdf",
-      linkLabel: "Certificate",
-      inspectDialogue: [
-        { speaker: "Phoenix", sprite: "smiling", text: "Credentials open the door, and shipped projects keep you in the room." }
-      ]
-    },
-    dialogue: [
-      { speaker: "Phoenix", sprite: "normal", text: "Those two frames by the door track my study milestones—including Japanese and systems coursework." },
-      { speaker: "Phoenix", sprite: "smiling", text: "They're now in the Court Record under Evidence." }
-    ]
-  },
-  {
-    id: "corkboard_files",
-    label: "Corkboard & Case Stacks",
-    style: { left: "92.2%", top: "55%", width: "7.5%", height: "25%" },
-    addToCourtRecord: false,
-    dialogue: [
-      { speaker: "Phoenix", sprite: "serious", text: "Stacks of case binders and pinned notes. Every project starts as a messy board before it ships." }
-    ]
-  }
-];
+  dialogue: [
+    { speaker: "Phoenix", sprite: "normal", text: "Bright afternoon light outside—no rain clouds rolling in for once." },
+    { speaker: "Phoenix", sprite: "smiling", text: "Good view to clear my head between briefs, though it doesn't belong in the Court Record." }
+  ]
+};
 
 // --- PORTFOLIO DATA ---
 const BASE_EVIDENCE_ITEMS = [
@@ -214,48 +154,6 @@ const BASE_EVIDENCE_ITEMS = [
     inspectDialogue: [
       { speaker: "Phoenix", sprite: "normal", text: "Every dialogue branch and evidence check runs on clean React state." },
       { speaker: "Phoenix", sprite: "smiling", text: "Visitors can inspect the Court Record anytime to explore my projects and skills." }
-    ]
-  },
-  {
-    id: "undertale_game",
-    title: "Undertale: Last Hope",
-    image: "/Evidence/badge.png",
-    fallbackIcon: "⚔️",
-    summary: "Fan-made sequel featuring custom battle mechanics, dialogue scripting, and sprite work.",
-    specs: "Engine: Godot Engine\nSystems: State Machines, Combat Patterns & Narrative Triggers",
-    link: "https://github.com",
-    linkLabel: "Repo",
-    inspectDialogue: [
-      { speaker: "Phoenix", sprite: "smiling", text: "Building games sharpens state machine design, timing, and responsive player feedback." },
-      { speaker: "Phoenix", sprite: "normal", text: "Custom combat patterns and narrative branches are engineered cleanly from scratch." }
-    ]
-  },
-  {
-    id: "research_paper",
-    title: "Offline-First Farm Ledger",
-    image: "/Evidence/paper.png",
-    fallbackIcon: "📄",
-    summary: "Local-first agricultural management architecture combining Tauri v2, SQLite, CRDT sync, and voice logging.",
-    specs: "Stack: Tauri v2, SQLite, CRDT Sync\nPipeline: Offline-First Ledger & Voice Logging",
-    link: "https://github.com",
-    linkLabel: "Abstract",
-    inspectDialogue: [
-      { speaker: "Phoenix", sprite: "serious", text: "Real-world systems need to hold up even when connectivity drops to zero." },
-      { speaker: "Phoenix", sprite: "normal", text: "Combining local SQLite storage with CRDT synchronization keeps records consistent offline." }
-    ]
-  },
-  {
-    id: "japanese_cert",
-    title: "Japanese Proficiency Certificate",
-    image: "/Evidence/certificate.png",
-    fallbackIcon: "🇯🇵",
-    summary: "Official certification recognizing structured language acquisition, vocabulary, kanji, and grammar study.",
-    specs: "Milestone: JLPT N5 Passed • N4 Completed\nTarget: JLPT N3 & Japanese Game Dev",
-    link: "/Files/JLPT N5 Certificate.pdf",
-    linkLabel: "Certificate",
-    inspectDialogue: [
-      { speaker: "Phoenix", sprite: "smiling", text: "Consistent daily study builds momentum whether I'm practicing kanji or shipping code." },
-      { speaker: "Phoenix", sprite: "normal", text: "Steady progress every single day adds up over time." }
     ]
   }
 ];
@@ -317,14 +215,13 @@ const INTRO_SCRIPT = [
   {
     speaker: "Phoenix",
     sprite: "smiling",
-    text: "Open the COURT RECORD [Q] or click objects around the office to inspect clues and credentials!"
+    text: "Open the COURT RECORD [Q] or click the framed certificates on the walls to inspect them!"
   }
 ];
 
 const SLOT_COUNT = 8;
 const CURSOR_SIZE = 36;
-const TOTAL_RECORD_CLUES =
-  OFFICE_OBJECTS.filter((o) => o.addToCourtRecord).length + 2;
+const TOTAL_RECORD_CLUES = 2;
 
 // --- THEME: fonts, dialogue height, custom scrollbar, desktop cursor, slide animation ---
 const ACE_CSS = `
@@ -602,26 +499,26 @@ export default function AcePortfolio() {
 
   const evidenceItems = [
     ...BASE_EVIDENCE_ITEMS,
-    ...(unlockedObjects.includes(APEX_CERT_WALL.id) ? [APEX_CERT_WALL.evidence] : []),
+    ...(unlockedObjects.includes(CERT_WALL.id) ? [CERT_WALL.evidence] : []),
     ...(unlockedObjects.includes(JAP_CERT_WALL.id) ? [JAP_CERT_WALL.evidence] : []),
-    ...OFFICE_OBJECTS
-      .filter((obj) => obj.addToCourtRecord && unlockedObjects.includes(obj.id))
-      .map((obj) => obj.evidence),
   ];
 
-  const currentLine = scriptQueue[lineIdx] || INTRO_SCRIPT[0];
-  const hasMoreLines = lineIdx < scriptQueue.length - 1;
+  const isDialogueOpen = Boolean(scriptQueue && scriptQueue.length > 0);
+  const isDialogueHidden = !isDialogueOpen;
+  const currentLine = isDialogueOpen ? scriptQueue[lineIdx] || scriptQueue[0] : null;
+  const hasMoreLines = isDialogueOpen && lineIdx < scriptQueue.length - 1;
   const hasNextText = hasMoreLines || Boolean(afterDialogueAction);
   const hasUnreadDialogue =
     !isRecordOpen &&
     !isContactOpen &&
     !isCertOpen &&
     (isTyping || hasMoreLines || Boolean(pendingEvidenceReveal));
+  const isOverlayActive = isRecordOpen || isContactOpen || isCertOpen || showEvidenceSlide;
+  const hotspotsBlocked = !isDialogueHidden || isOverlayActive || hasUnreadDialogue;
   const activeList = recordTab === "evidence" ? evidenceItems : PROFILE_ITEMS;
   const selectedItem = activeList[selectedIndex] || activeList[0];
   const activeCert = CERT_EXHIBITS[certSlideIndex] || CERT_EXHIBITS[0];
-  const useNativeCursor =
-    hideCursorSprite || isRecordOpen || isContactOpen || isCertOpen || showEvidenceSlide;
+  const useNativeCursor = hideCursorSprite || isOverlayActive;
 
   const playSfx = () => {
     if (!isMuted) selectSound.play();
@@ -682,6 +579,9 @@ export default function AcePortfolio() {
       const action = afterDialogueAction;
       setAfterDialogueAction(null);
       action();
+    } else {
+      setScriptQueue(null);
+      setLineIdx(0);
     }
   };
 
@@ -701,23 +601,27 @@ export default function AcePortfolio() {
       const action = afterDialogueAction;
       setAfterDialogueAction(null);
       action();
+    } else {
+      playSfx();
+      setScriptQueue(null);
+      setLineIdx(0);
     }
   };
 
   const handleInteractApexCert = () => {
-    if (hasUnreadDialogue) return;
+    if (hotspotsBlocked) return;
     playSfx();
-    const alreadyUnlocked = unlockedObjects.includes(APEX_CERT_WALL.id);
+    const alreadyUnlocked = unlockedObjects.includes(CERT_WALL.id);
     if (!alreadyUnlocked) {
-      setUnlockedObjects((prev) => [...prev, APEX_CERT_WALL.id]);
-      playScript(APEX_CERT_WALL.dialogue, null, APEX_CERT_WALL.evidence);
+      setUnlockedObjects((prev) => [...prev, CERT_WALL.id]);
+      playScript(CERT_WALL.dialogue, null, CERT_WALL.evidence);
     } else {
       openCertModal(0);
     }
   };
 
   const handleInteractJapCert = () => {
-    if (hasUnreadDialogue) return;
+    if (hotspotsBlocked) return;
     playSfx();
     const alreadyUnlocked = unlockedObjects.includes(JAP_CERT_WALL.id);
     if (!alreadyUnlocked) {
@@ -728,16 +632,22 @@ export default function AcePortfolio() {
     }
   };
 
-  const handleInteractObject = (obj) => {
-    if (hasUnreadDialogue) return;
-    playSfx();
-    if (obj.addToCourtRecord) {
-      const alreadyUnlocked = unlockedObjects.includes(obj.id);
-      setUnlockedObjects((prev) => (prev.includes(obj.id) ? prev : [...prev, obj.id]));
-      playScript(obj.dialogue, null, !alreadyUnlocked ? obj.evidence : null);
-      return;
+  const handleInteractTypewriter = () => {
+    if (hotspotsBlocked) return;
+    if (!isMuted) {
+      if (blipSound.playing()) blipSound.stop();
+      blipSound.play();
     }
-    playScript(obj.dialogue);
+    playScript(TYPEWRITER_OBJECT.dialogue);
+  };
+
+  const handleInteractWindow = () => {
+    if (hotspotsBlocked) return;
+    if (!isMuted) {
+      if (blipSound.playing()) blipSound.stop();
+      blipSound.play();
+    }
+    playScript(WINDOW_OBJECT.dialogue);
   };
 
   const handleCheckItem = (item) => {
@@ -758,11 +668,11 @@ export default function AcePortfolio() {
   };
 
   useEffect(() => {
-    if (isRecordOpen || isContactOpen || isCertOpen || hasUnreadDialogue) {
+    if (hotspotsBlocked) {
       setHideCursorSprite(false);
       setHoveredObject(null);
     }
-  }, [isRecordOpen, isContactOpen, isCertOpen, hasUnreadDialogue]);
+  }, [hotspotsBlocked]);
 
   useEffect(() => {
     if (selectedIndex >= activeList.length) {
@@ -787,7 +697,7 @@ export default function AcePortfolio() {
       }
 
       if (showEvidenceSlide) {
-        if (e.key === " " || e.key === "Enter") {
+        if (e.key === "f" || e.key === "F" || e.key === " ") {
           e.preventDefault();
           dismissEvidenceSlide();
         }
@@ -795,14 +705,22 @@ export default function AcePortfolio() {
       }
 
       if (hasUnreadDialogue) {
-        if (e.key === " " || e.key === "Enter") {
+        if (e.key === "f" || e.key === "F" || e.key === " ") {
           e.preventDefault();
           advanceDialogue();
         }
         return;
       }
 
-      if (e.key === "q" || e.key === "Q" || e.key === "Tab") {
+      if (isDialogueOpen) {
+        if (e.key === "f" || e.key === "F" || e.key === " ") {
+          e.preventDefault();
+          advanceDialogue();
+        }
+        return;
+      }
+
+      if (e.key === "q" || e.key === "Q") {
         e.preventDefault();
         playSfx();
         setIsRecordOpen((prev) => !prev);
@@ -824,11 +742,6 @@ export default function AcePortfolio() {
         } else if (e.key === "e" || e.key === "E") {
           handleCheckItem(selectedItem);
         }
-      } else if (e.key === " " || e.key === "Enter") {
-        if (hasNextText) {
-          e.preventDefault();
-          advanceDialogue();
-        }
       }
     };
 
@@ -842,6 +755,7 @@ export default function AcePortfolio() {
     activeList,
     hasNextText,
     hasUnreadDialogue,
+    isDialogueOpen,
     showEvidenceSlide,
     pendingEvidenceReveal,
     isTyping,
@@ -904,7 +818,7 @@ export default function AcePortfolio() {
         onMouseEnter={() => setHideCursorSprite(true)}
         onMouseLeave={() => setHideCursorSprite(false)}
         className={`relative h-14 shrink-0 bg-slate-950/95 border-b border-cyan-500/30 px-4 sm:px-6 flex items-center justify-between z-30 ${
-          hasUnreadDialogue ? "pointer-events-none opacity-60" : ""
+          !isDialogueHidden ? "pointer-events-none opacity-60" : ""
         }`}
       >
         <div className="flex items-center gap-3">
@@ -929,7 +843,7 @@ export default function AcePortfolio() {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            disabled={hasUnreadDialogue}
+            disabled={!isDialogueHidden}
             onClick={() => {
               playSfx();
               setIsRecordOpen(true);
@@ -944,7 +858,7 @@ export default function AcePortfolio() {
 
           <button
             type="button"
-            disabled={hasUnreadDialogue}
+            disabled={!isDialogueHidden}
             onClick={() => {
               playSfx();
               setContactSent(false);
@@ -957,7 +871,7 @@ export default function AcePortfolio() {
 
           <button
             type="button"
-            disabled={hasUnreadDialogue}
+            disabled={!isDialogueHidden}
             onClick={() => setIsMuted(!isMuted)}
             className="w-8 h-8 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-sm hover:border-amber-400 cursor-pointer"
             title={isMuted ? "Unmute" : "Mute"}
@@ -969,130 +883,163 @@ export default function AcePortfolio() {
 
       {/* LAW OFFICE STAGE */}
       <main className="flex-1 relative flex flex-col justify-between z-10">
-        {/* WALL CERTIFICATES + BACKGROUND OBJECT HOTSPOTS */}
-        {!isRecordOpen && !isContactOpen && !isCertOpen && (
-          <div className="fixed inset-x-0 top-14 bottom-[var(--dlg-h)] z-10 pointer-events-none">
-            {/* JLPT N5 WALL CERTIFICATE (CIRCLED BOOKSHELF RECESS) */}
-            <div
-              style={JAP_CERT_WALL.style}
-              onMouseEnter={() => {
-                if (hasUnreadDialogue) return;
-                setHoveredObject(JAP_CERT_WALL.id);
-                setHideCursorSprite(true);
-              }}
-              onMouseLeave={() => {
-                setHoveredObject(null);
-                setHideCursorSprite(false);
-              }}
-              className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
-            >
-              {!hasUnreadDialogue && hoveredObject === JAP_CERT_WALL.id && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
-                  {JAP_CERT_WALL.label}
-                  {unlockedObjects.includes(JAP_CERT_WALL.id) ? " ✓" : " +RECORD"}
-                </div>
-              )}
+        {/* WALL CERTIFICATES & ROOM PROPS (STAY MOUNTED OVERLAYS) */}
+        <div
+          className={`fixed inset-x-0 top-14 bottom-[var(--dlg-h)] z-10 pointer-events-none transition-opacity duration-150 ${
+            isOverlayActive ? "opacity-85" : "opacity-100"
+          }`}
+        >
+          {/* TYPEWRITER (INTERACT ONLY — NOT ADDED TO COURT RECORD) */}
+          <div
+            style={TYPEWRITER_OBJECT.style}
+            onMouseEnter={() => {
+              if (hotspotsBlocked) return;
+              setHoveredObject(TYPEWRITER_OBJECT.id);
+              setHideCursorSprite(true);
+            }}
+            onMouseLeave={() => {
+              setHoveredObject(null);
+              setHideCursorSprite(false);
+            }}
+            className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
+          >
+            {!hotspotsBlocked && hoveredObject === TYPEWRITER_OBJECT.id && (
+              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                {TYPEWRITER_OBJECT.label}
+              </div>
+            )}
 
-              <button
-                type="button"
-                disabled={hasUnreadDialogue}
-                onClick={handleInteractJapCert}
-                className={`w-full h-full block overflow-hidden cursor-pointer transition-opacity duration-150 ${
-                  !hasUnreadDialogue && hoveredObject === JAP_CERT_WALL.id ? "ring-2 ring-amber-300" : ""
-                }`}
-                aria-label={JAP_CERT_WALL.label}
-              >
-                <img
-                  src={JAP_CERT_WALL.image}
-                  alt={JAP_CERT_WALL.label}
-                  className="w-full h-full object-contain mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.06]"
-                />
-              </button>
-            </div>
-
-            {/* APEXPLANET WALL CERTIFICATE */}
-            <div
-              style={APEX_CERT_WALL.style}
-              onMouseEnter={() => {
-                if (hasUnreadDialogue) return;
-                setHoveredObject(APEX_CERT_WALL.id);
-                setHideCursorSprite(true);
-              }}
-              onMouseLeave={() => {
-                setHoveredObject(null);
-                setHideCursorSprite(false);
-              }}
-              className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
-            >
-              {!hasUnreadDialogue && hoveredObject === APEX_CERT_WALL.id && (
-                <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
-                  {APEX_CERT_WALL.label}
-                  {unlockedObjects.includes(APEX_CERT_WALL.id) ? " • INSPECT" : " +RECORD"}
-                </div>
-              )}
-
-              <button
-                type="button"
-                disabled={hasUnreadDialogue}
-                onClick={handleInteractApexCert}
-                style={{
-                  transform: "perspective(700px) rotateY(7deg) rotateX(1deg)",
-                }}
-                className={`w-full h-full block overflow-hidden cursor-pointer focus:outline-none ${
-                  !hasUnreadDialogue && hoveredObject === APEX_CERT_WALL.id
-                    ? "ring-2 ring-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
-                    : ""
-                }`}
-                aria-label={APEX_CERT_WALL.label}
-              >
-                <img
-                  src={APEX_CERT_WALL.image}
-                  alt={APEX_CERT_WALL.label}
-                  className="w-full h-full object-fill mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.05]"
-                />
-              </button>
-            </div>
-
-            {OFFICE_OBJECTS.map((obj) => {
-              const isUnlocked = unlockedObjects.includes(obj.id);
-              const isHovered = !hasUnreadDialogue && hoveredObject === obj.id;
-              return (
-                <div
-                  key={obj.id}
-                  style={obj.style}
-                  onMouseEnter={() => {
-                    if (hasUnreadDialogue) return;
-                    setHoveredObject(obj.id);
-                    setHideCursorSprite(true);
-                  }}
-                  onMouseLeave={() => {
-                    setHoveredObject(null);
-                    setHideCursorSprite(false);
-                  }}
-                  className={`absolute ${hasUnreadDialogue ? "pointer-events-none" : "pointer-events-auto"}`}
-                >
-                  {isHovered && (
-                    <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-cyan-400/70 text-[11px] font-mono font-bold text-cyan-200 whitespace-nowrap shadow-lg">
-                      {obj.label}
-                      {obj.addToCourtRecord ? (isUnlocked ? " ✓" : " +RECORD") : ""}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    disabled={hasUnreadDialogue}
-                    onClick={() => handleInteractObject(obj)}
-                    className={`w-full h-full rounded-md transition-shadow duration-150 cursor-pointer ${
-                      isHovered
-                        ? "ring-2 ring-cyan-300/90 bg-cyan-400/10"
-                        : "hover:ring-1 hover:ring-amber-300/50"
-                    }`}
-                    aria-label={`Inspect ${obj.label}`}
-                  />
-                </div>
-              );
-            })}
+            <button
+              type="button"
+              disabled={hotspotsBlocked}
+              tabIndex={hotspotsBlocked ? -1 : 0}
+              onClick={handleInteractTypewriter}
+              className={`w-full h-full block rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
+                !hotspotsBlocked && hoveredObject === TYPEWRITER_OBJECT.id
+                  ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
+                  : ""
+              }`}
+              aria-label={TYPEWRITER_OBJECT.label}
+            />
           </div>
-        )}
+
+          {/* OFFICE WINDOW (INTERACT ONLY — NOT ADDED TO COURT RECORD) */}
+          <div
+            style={WINDOW_OBJECT.style}
+            onMouseEnter={() => {
+              if (hotspotsBlocked) return;
+              setHoveredObject(WINDOW_OBJECT.id);
+              setHideCursorSprite(true);
+            }}
+            onMouseLeave={() => {
+              setHoveredObject(null);
+              setHideCursorSprite(false);
+            }}
+            className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
+          >
+            {!hotspotsBlocked && hoveredObject === WINDOW_OBJECT.id && (
+              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                {WINDOW_OBJECT.label}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={hotspotsBlocked}
+              tabIndex={hotspotsBlocked ? -1 : 0}
+              onClick={handleInteractWindow}
+              className={`w-full h-full block rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
+                !hotspotsBlocked && hoveredObject === WINDOW_OBJECT.id
+                  ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
+                  : ""
+              }`}
+              aria-label={WINDOW_OBJECT.label}
+            />
+          </div>
+
+          {/* JLPT N5 WALL CERTIFICATE (CIRCLED BOOKSHELF RECESS) */}
+          <div
+            style={JAP_CERT_WALL.style}
+            onMouseEnter={() => {
+              if (hotspotsBlocked) return;
+              setHoveredObject(JAP_CERT_WALL.id);
+              setHideCursorSprite(true);
+            }}
+            onMouseLeave={() => {
+              setHoveredObject(null);
+              setHideCursorSprite(false);
+            }}
+            className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
+          >
+            {!hotspotsBlocked && hoveredObject === JAP_CERT_WALL.id && (
+              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                {JAP_CERT_WALL.label}
+                {unlockedObjects.includes(JAP_CERT_WALL.id) ? " ✓" : " +RECORD"}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={hotspotsBlocked}
+              tabIndex={hotspotsBlocked ? -1 : 0}
+              onClick={handleInteractJapCert}
+              className={`w-full h-full block overflow-hidden cursor-pointer transition-opacity duration-150 ${
+                !hotspotsBlocked && hoveredObject === JAP_CERT_WALL.id ? "ring-2 ring-amber-300" : ""
+              }`}
+              aria-label={JAP_CERT_WALL.label}
+            >
+              <img
+                src={JAP_CERT_WALL.image}
+                alt={JAP_CERT_WALL.label}
+                className="w-full h-full object-contain mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.06]"
+              />
+            </button>
+          </div>
+
+          {/* APEXPLANET WALL CERTIFICATE */}
+          <div
+            style={CERT_WALL.style}
+            onMouseEnter={() => {
+              if (hotspotsBlocked) return;
+              setHoveredObject(CERT_WALL.id);
+              setHideCursorSprite(true);
+            }}
+            onMouseLeave={() => {
+              setHoveredObject(null);
+              setHideCursorSprite(false);
+            }}
+            className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
+          >
+            {!hotspotsBlocked && hoveredObject === CERT_WALL.id && (
+              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+                {CERT_WALL.label}
+                {unlockedObjects.includes(CERT_WALL.id) ? " • INSPECT" : " +RECORD"}
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={hotspotsBlocked}
+              tabIndex={hotspotsBlocked ? -1 : 0}
+              onClick={handleInteractApexCert}
+              style={{
+                transform: "perspective(700px) rotateY(7deg) rotateX(1deg)",
+              }}
+              className={`w-full h-full block overflow-hidden cursor-pointer focus:outline-none ${
+                !hotspotsBlocked && hoveredObject === CERT_WALL.id
+                  ? "ring-2 ring-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.45)]"
+                  : ""
+              }`}
+              aria-label={CERT_WALL.label}
+            >
+              <img
+                src={CERT_WALL.image}
+                alt={CERT_WALL.label}
+                className="w-full h-full object-fill mix-blend-darken pointer-events-none select-none brightness-[0.95] contrast-[1.05]"
+              />
+            </button>
+          </div>
+        </div>
 
         {/* TOP STAGE OVERLAY: DOSSIER LINKS */}
         <div className="absolute top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-start justify-between pointer-events-none">
@@ -1100,7 +1047,7 @@ export default function AcePortfolio() {
             onMouseEnter={() => setHideCursorSprite(true)}
             onMouseLeave={() => setHideCursorSprite(false)}
             className={`bg-slate-950/80 border border-cyan-500/40 backdrop-blur-md rounded-lg px-3.5 py-2.5 shadow-xl ${
-              hasUnreadDialogue ? "pointer-events-none opacity-60" : "pointer-events-auto"
+              !isDialogueHidden ? "pointer-events-none opacity-60" : "pointer-events-auto"
             }`}
           >
             <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1">
@@ -1111,7 +1058,10 @@ export default function AcePortfolio() {
                 href="https://github.com/SKA-2007"
                 target="_blank"
                 rel="noreferrer"
-                tabIndex={hasUnreadDialogue ? -1 : 0}
+                tabIndex={!isDialogueHidden ? -1 : 0}
+                onClick={(e) => {
+                  if (!isDialogueHidden) e.preventDefault();
+                }}
                 className="hover:text-amber-400 transition-colors"
               >
                 GitHub ↗
@@ -1121,7 +1071,10 @@ export default function AcePortfolio() {
                 href="https://www.linkedin.com/in/shreesh-kirubanandhan-a-563b6a328"
                 target="_blank"
                 rel="noreferrer"
-                tabIndex={hasUnreadDialogue ? -1 : 0}
+                tabIndex={!isDialogueHidden ? -1 : 0}
+                onClick={(e) => {
+                  if (!isDialogueHidden) e.preventDefault();
+                }}
                 className="hover:text-amber-400 transition-colors"
               >
                 LinkedIn ↗
@@ -1129,7 +1082,7 @@ export default function AcePortfolio() {
               <span className="text-slate-700">|</span>
               <button
                 type="button"
-                disabled={hasUnreadDialogue}
+                disabled={!isDialogueHidden}
                 onClick={() => {
                   playSfx();
                   setIsContactOpen(true);
@@ -1149,7 +1102,7 @@ export default function AcePortfolio() {
             maxWidth: "calc(100vw - 24px)",
           }}
           className={`fixed bottom-[calc(var(--dlg-h)_-_10px)] z-20 h-64 sm:h-[22rem] md:h-[29rem] flex items-end justify-end pointer-events-none origin-bottom transition-opacity duration-300 ${
-            currentLine.speaker === "Phoenix" ? "opacity-100" : "opacity-35"
+            !isDialogueOpen || currentLine?.speaker === "Phoenix" ? "opacity-100" : "opacity-35"
           }`}
         >
           <img
@@ -1160,9 +1113,9 @@ export default function AcePortfolio() {
         </div>
       </main>
 
-      {/* NEW EVIDENCE SLIDE-IN CARD (AUTO-SHOWN AT END OF DIALOGUE) */}
+      {/* NEW EVIDENCE SLIDE-IN CARD (AUTO-SHOWN AT END OF DIALOGUE, NO BLUR) */}
       {showEvidenceSlide && pendingEvidenceReveal && (
-        <div className="fixed inset-0 z-40 bg-[#050a18]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 pb-[calc(var(--dlg-h)_+_16px)]">
+        <div className="fixed inset-0 z-40 bg-[#050a18]/65 flex items-center justify-center p-3 sm:p-6 pb-[calc(var(--dlg-h)_+_16px)]">
           <div
             key={pendingEvidenceReveal.id}
             className="ace-ui ace-slide-in w-full max-w-[1040px] bg-[#e2e8f0] rounded-xl border-2 border-[#cbd5e1] shadow-[0_18px_45px_rgba(0,0,0,0.85)]"
@@ -1222,18 +1175,18 @@ export default function AcePortfolio() {
         </div>
       )}
 
-      {/* COURT RECORD MODAL */}
+      {/* COURT RECORD MODAL (NO BLUR, FIXED SIZE) */}
       {isRecordOpen && (
         <div
           onClick={() => setIsRecordOpen(false)}
-          className="fixed inset-0 z-40 bg-[#050a18]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 pb-[calc(var(--dlg-h)_+_16px)]"
+          className="fixed inset-0 z-40 bg-[#050a18]/75 flex items-center justify-center p-3 sm:p-5 pb-[calc(var(--dlg-h)_+_18px)]"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="ace-ui w-full max-w-[1120px] max-h-full overflow-y-auto bg-[#e2e8f0] rounded-xl border-2 border-[#cbd5e1] shadow-[0_18px_45px_rgba(0,0,0,0.85)]"
+            className="ace-ui w-full max-w-[1140px] max-h-[min(730px,100%)] flex flex-col overflow-hidden bg-[#e2e8f0] rounded-xl border-2 border-[#cbd5e1] shadow-[0_18px_45px_rgba(0,0,0,0.85)]"
           >
             {/* Header strip */}
-            <div className="bg-[#dfe6ee] border-b-2 border-[#cdd6e1] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+            <div className="shrink-0 bg-[#dfe6ee] border-b-2 border-[#cdd6e1] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
               <div
                 style={{ clipPath: "polygon(0 0, 90% 0, 100% 100%, 0 100%)" }}
                 className="bg-[#0891b2] text-white font-extrabold text-xs sm:text-sm pl-5 pr-10 py-2 tracking-[0.2em] uppercase"
@@ -1254,31 +1207,31 @@ export default function AcePortfolio() {
             </div>
 
             {/* Inner card */}
-            <div className="bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 mb-6">
-                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md min-h-[160px] sm:min-h-[240px] flex items-center justify-center p-4">
-                  <ItemPreview item={selectedItem} imgClass="max-h-40 sm:max-h-52 max-w-full" />
+            <div className="flex-1 min-h-0 flex flex-col justify-between bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 mb-5 min-h-0">
+                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md h-[165px] sm:h-[250px] flex items-center justify-center p-4 overflow-hidden">
+                  <ItemPreview item={selectedItem} imgClass="max-h-40 sm:max-h-56 max-w-full" />
                 </div>
 
                 <div className="sm:col-span-8 flex flex-col min-w-0">
-                  <div className="bg-[#ffd740] border-b-2 border-[#f0b90b] px-5 py-2.5 mb-3 rounded-[2px]">
+                  <div className="bg-[#ffd740] border-b-2 border-[#f0b90b] px-5 py-2.5 mb-3 rounded-[2px] shrink-0">
                     <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-wide truncate">
                       {selectedItem.title}
                     </h2>
                   </div>
 
-                  <div className="ace-scroll h-[88px] sm:h-[96px] pr-1 pb-2 text-slate-800 text-sm sm:text-lg font-medium leading-relaxed border-b border-dotted border-slate-400">
+                  <div className="ace-scroll h-[82px] sm:h-[96px] pr-1 pb-2 text-slate-800 text-sm sm:text-lg font-medium leading-relaxed border-b border-dotted border-slate-400">
                     {selectedItem.summary}
                   </div>
 
-                  <p className="ace-mono mt-2 py-2 text-xs sm:text-base text-slate-600 whitespace-pre-line leading-relaxed tracking-wide border-b border-dotted border-slate-400">
+                  <div className="ace-scroll h-[76px] sm:h-[92px] mt-2 py-2 pr-1 ace-mono text-xs sm:text-base text-slate-600 whitespace-pre-line leading-relaxed tracking-wide border-b border-dotted border-slate-400">
                     {selectedItem.specs}
-                  </p>
+                  </div>
                 </div>
               </div>
 
               {/* Slot bar */}
-              <div className="bg-[#2a6384] border-2 border-[#1c93b8] rounded-lg px-2 sm:px-3 py-3 flex items-center gap-1 sm:gap-3">
+              <div className="shrink-0 bg-[#2a6384] border-2 border-[#1c93b8] rounded-lg px-2 sm:px-3 py-3 flex items-center gap-1 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => {
@@ -1335,7 +1288,7 @@ export default function AcePortfolio() {
               </div>
 
               {/* Action bar */}
-              <div className="mt-4 flex items-center justify-end gap-3">
+              <div className="mt-4 h-10 shrink-0 flex items-center justify-end gap-3">
                 {selectedItem.isCertModalTrigger && (
                   <button
                     type="button"
@@ -1344,7 +1297,7 @@ export default function AcePortfolio() {
                       setIsRecordOpen(false);
                       openCertModal(0);
                     }}
-                    className="px-4 py-2 bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs sm:text-sm font-bold rounded-sm cursor-pointer transition-colors"
+                    className="h-full px-4 bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs sm:text-sm font-bold rounded-sm cursor-pointer transition-colors"
                   >
                     VIEW FULL FRAME
                   </button>
@@ -1356,7 +1309,7 @@ export default function AcePortfolio() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={playSfx}
-                    className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-sm transition-colors"
+                    className="h-full px-4 flex items-center bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs sm:text-sm font-bold rounded-sm transition-colors"
                   >
                     {selectedItem.linkLabel || "OPEN"} ↗
                   </a>
@@ -1365,7 +1318,7 @@ export default function AcePortfolio() {
                 <button
                   type="button"
                   onClick={() => handleCheckItem(selectedItem)}
-                  className="flex items-center gap-2 bg-[#0e7490] hover:bg-[#0c5e75] text-white text-xs sm:text-sm font-bold pl-2 pr-4 py-2 rounded-sm cursor-pointer transition-colors"
+                  className="h-full flex items-center gap-2 bg-[#0e7490] hover:bg-[#0c5e75] text-white text-xs sm:text-sm font-bold pl-2 pr-4 rounded-sm cursor-pointer transition-colors"
                 >
                   <span className="bg-[#052a3a] text-cyan-100 w-5 h-5 grid place-items-center rounded-sm text-[10px] font-black">
                     E
@@ -1382,7 +1335,7 @@ export default function AcePortfolio() {
       {isCertOpen && (
         <div
           onClick={() => setIsCertOpen(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1452,51 +1405,56 @@ export default function AcePortfolio() {
       )}
 
       {/* BOTTOM DIALOGUE TEXTBOX */}
-      <footer
-        onMouseEnter={() => setHideCursorSprite(true)}
-        onMouseLeave={() => setHideCursorSprite(false)}
-        className="ace-ui relative shrink-0 z-30 h-[var(--dlg-h)] px-3 sm:px-6"
-      >
-        <div
-          onClick={advanceDialogue}
-          className="relative h-full cursor-pointer rounded-t-2xl border-2 border-b-0 border-[#1597bd] bg-gradient-to-b from-[#070d22] to-[#040815] shadow-[0_-10px_30px_rgba(2,132,199,0.18)]"
+      {isDialogueOpen && currentLine && (
+        <footer
+          onMouseEnter={() => setHideCursorSprite(true)}
+          onMouseLeave={() => setHideCursorSprite(false)}
+          className="ace-ui relative shrink-0 z-30 h-[var(--dlg-h)] px-3 sm:px-6"
         >
-          <SpeakerTag name={currentLine.speaker} />
+          <div
+            onClick={advanceDialogue}
+            className="relative h-full cursor-pointer rounded-t-2xl border-2 border-b-0 border-[#1597bd] bg-gradient-to-b from-[#070d22] to-[#040815] shadow-[0_-10px_30px_rgba(2,132,199,0.18)]"
+          >
+            <SpeakerTag name={currentLine.speaker} />
 
-          <div className="h-full px-5 sm:px-8 pt-7 flex flex-col">
-            <div className="flex-1 flex items-center min-h-0">
-              <p className="text-[15px] sm:text-xl md:text-2xl text-slate-100 leading-snug tracking-[0.05em] font-normal">
-                <TypewriterText
-                  key={`${lineIdx}-${currentLine.text}`}
-                  text={currentLine.text}
-                  isMuted={isMuted}
-                  onTypingChange={setIsTyping}
-                  skipRef={skipTypingRef}
-                />
-              </p>
-            </div>
+            <div className="h-full px-5 sm:px-8 pt-7 flex flex-col">
+              <div className="flex-1 flex items-center min-h-0">
+                <p className="text-[15px] sm:text-xl md:text-2xl text-slate-100 leading-snug tracking-[0.05em] font-normal">
+                  <TypewriterText
+                    key={`${lineIdx}-${currentLine.text}`}
+                    text={currentLine.text}
+                    isMuted={isMuted}
+                    onTypingChange={setIsTyping}
+                    skipRef={skipTypingRef}
+                  />
+                </p>
+              </div>
 
-            <div className="h-9 sm:h-11 border-t border-slate-800 flex items-center justify-end">
-              {hasNextText && (
+              <div className="h-9 sm:h-11 border-t border-slate-800 flex items-center justify-end gap-2">
+                <span className="ace-mono text-[11px] sm:text-xs tracking-wider uppercase text-cyan-100 drop-shadow-[0_0_8px_rgba(34,211,238,0.75)]">
+                  {hasNextText
+                    ? "Click here or Press [F] to Continue"
+                    : "Click here or Press [F] to Close"}
+                </span>
                 <span
-                  aria-label="Next dialogue"
-                  className="text-[#e8b923] animate-pulse flex items-center"
+                  aria-label={hasNextText ? "Next dialogue" : "Close dialogue"}
+                  className="text-[#ffd84d] animate-pulse flex items-center drop-shadow-[0_0_10px_rgba(251,191,36,0.75)]"
                 >
                   <DoubleChevron dir="right" />
                 </span>
-              )}
+              </div>
             </div>
-          </div>
 
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-1.5 rounded-t bg-slate-600/70" />
-        </div>
-      </footer>
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-1.5 rounded-t bg-slate-600/70" />
+          </div>
+        </footer>
+      )}
 
       {/* CONTACT MODAL */}
       {isContactOpen && (
         <div
           onClick={() => setIsContactOpen(false)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
