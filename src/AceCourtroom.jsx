@@ -49,6 +49,7 @@ const CERT_WALL = {
     id: "cert",
     title: "Internship Certificates",
     image: "/Evidence/apexcert.webp",
+    images: ["/Evidence/apexcert.webp", "/Evidence/voccert.webp"],
     fallbackIcon: "📜",
     summary:
       "Certificates of Completion for the virtual internships in Web Developer at ApexPlanet Software Pvt. Ltd. and VaultofCodes.",
@@ -95,6 +96,23 @@ const JAP_CERT_WALL = {
   ]
 };
 
+// --- DESK EVIDENCE PLACEMENT ---
+const ACE_PORTFOLIO_DESK = {
+  id: "ace_portfolio",
+  label: "Ace Courtroom Engine",
+  image: "/Evidence/aceportfolio.webp",
+  style: {
+    left: "40.3%",
+    top: "76%",
+    width: "6.2%",
+    height: "12.5%",
+  },
+  dialogue: [
+    { speaker: "Phoenix", sprite: "smiling", text: "Look at that binder sitting on the desk right beside the chair and shelf." },
+    { speaker: "Phoenix", sprite: "normal", text: "I've added the Ace Courtroom Engine to the Court Record with its source link." }
+  ]
+};
+
 // --- DESK & ROOM PROPS (INTERACTIVE ONLY, NOT ADDED TO COURT RECORD) ---
 const TYPEWRITER_OBJECT = {
   id: "typewriter",
@@ -111,22 +129,90 @@ const TYPEWRITER_OBJECT = {
   ]
 };
 
-const WINDOW_OBJECT = {
-  id: "window",
-  label: "Office Window",
+const WINDOW_OBJECTS = [
+  {
+    id: "window",
+    label: "Office Window",
+    style: {
+      left: "48.5%",
+      top: "29%",
+      width: "26%",
+      height: "37%",
+    },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Bright afternoon light outside—no rain clouds rolling in for once." },
+      { speaker: "Phoenix", sprite: "smiling", text: "Good view to clear my head between briefs, though it doesn't belong in the Court Record." }
+    ]
+  },
+  {
+    id: "window_left",
+    label: "Office Window",
+    style: {
+      left: "8.5%",
+      top: "29%",
+      width: "14%",
+      height: "37%",
+    },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Bright afternoon light outside—no rain clouds rolling in for once." },
+      { speaker: "Phoenix", sprite: "smiling", text: "Good view to clear my head between briefs, though it doesn't belong in the Court Record." }
+    ]
+  }
+];
+
+const DOOR_OBJECT = {
+  id: "door",
+  label: "Office Door",
   style: {
-    left: "48.5%",
-    top: "29%",
-    width: "26%",
-    height: "37%",
+    left: "88.9%",
+    top: "20%",
+    width: "6%",
+    height: "74%",
   },
   dialogue: [
-    { speaker: "Phoenix", sprite: "normal", text: "Bright afternoon light outside—no rain clouds rolling in for once." },
-    { speaker: "Phoenix", sprite: "smiling", text: "Good view to clear my head between briefs, though it doesn't belong in the Court Record." }
+    { speaker: "Phoenix", sprite: "normal", text: "The hallway outside is quiet—no clients waiting with urgent subpoenas right now." },
+    { speaker: "Phoenix", sprite: "smiling", text: "Better stay at the desk until the next brief lands." }
   ]
 };
 
+const BOOKSHELF_OBJECTS = [
+  {
+    id: "bookshelf_left",
+    label: "Bookshelf",
+    style: { left: "42.4%", top: "34%", width: "4.3%", height: "34%" },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Case binders, statutes, and reference volumes stacked tight beside the chair." },
+      { speaker: "Phoenix", sprite: "smiling", text: "At least the plant on the shelf is surviving better than my filing system." },
+    ],
+  },
+  {
+    id: "bookshelf_right",
+    label: "Bookshelf",
+    style: { left: "23.6%", top: "23%", width: "8.3%", height: "53%" },
+    dialogue: [
+      { speaker: "Phoenix", sprite: "normal", text: "Case binders, statutes, and reference volumes stacked tight beside the chair." },
+      { speaker: "Phoenix", sprite: "smiling", text: "At least the plant on the shelf is surviving better than my filing system." },
+    ],
+  },
+];
+
 // --- PORTFOLIO DATA ---
+const ACE_PORTFOLIO_EVIDENCE = {
+  id: "ace_portfolio",
+  title: "Ace Courtroom Engine",
+  image: "/Evidence/aceportfolio.webp",
+  fallbackIcon: "⚖️",
+  summary:
+    "Interactive courtroom visual novel portfolio built with React, Tailwind CSS, and state-driven dialogue.",
+  specs: "Engine: React + TypeScript + Howler Audio\nDesign: Single-Screen Stage",
+  link: "https://github.com/SKA-2007/aceportfolio",
+  linkLabel: "Source",
+  inspectDialogue: [
+    { speaker: "Phoenix", sprite: "normal", text: "Every dialogue branch and evidence check runs on clean React state." },
+    { speaker: "Phoenix", sprite: "smiling", text: "Visitors can inspect the Court Record anytime to explore my projects and skills." }
+  ]
+};
+
 const BASE_EVIDENCE_ITEMS = [
   {
     id: "badge",
@@ -140,20 +226,6 @@ const BASE_EVIDENCE_ITEMS = [
     inspectDialogue: [
       { speaker: "Phoenix", sprite: "smiling", text: "Take a look at this programmer's badge!" },
       { speaker: "Phoenix", sprite: "normal", text: "It proves my technical competence across full-stack web apps, low-level logic, and interactive systems." }
-    ]
-  },
-  {
-    id: "ace_portfolio",
-    title: "Ace Courtroom Engine",
-    image: "/Evidence/badge.png",
-    fallbackIcon: "⚖️",
-    summary: "Interactive courtroom visual novel portfolio built with React, Tailwind CSS, and state-driven dialogue.",
-    specs: "Engine: React + TypeScript + Howler Audio\nDesign: Single-Screen Stage",
-    link: "https://github.com",
-    linkLabel: "Source",
-    inspectDialogue: [
-      { speaker: "Phoenix", sprite: "normal", text: "Every dialogue branch and evidence check runs on clean React state." },
-      { speaker: "Phoenix", sprite: "smiling", text: "Visitors can inspect the Court Record anytime to explore my projects and skills." }
     ]
   }
 ];
@@ -219,9 +291,16 @@ const INTRO_SCRIPT = [
   }
 ];
 
+const INVESTIGATION_ACTIONS = [
+  { id: "examine", label: "Examine" },
+  { id: "move", label: "Move" },
+  { id: "talk", label: "Talk" },
+  { id: "present", label: "Present" },
+];
+
 const SLOT_COUNT = 8;
-const CURSOR_SIZE = 36;
-const TOTAL_RECORD_CLUES = 2;
+const CURSOR_SIZE = 52;
+const TOTAL_RECORD_CLUES = 3;
 
 // --- THEME: fonts, dialogue height, custom scrollbar, desktop cursor, slide animation ---
 const ACE_CSS = `
@@ -365,6 +444,57 @@ function Brackets() {
   );
 }
 
+function CommandBrackets() {
+  const arm = "absolute w-3.5 h-3.5 border-[#f4be2c] pointer-events-none";
+  return (
+    <>
+      <span className={`${arm} -top-[3px] -left-[3px] border-t-[3px] border-l-[3px]`} />
+      <span className={`${arm} -top-[3px] -right-[3px] border-t-[3px] border-r-[3px]`} />
+      <span className={`${arm} -bottom-[3px] -left-[3px] border-b-[3px] border-l-[3px]`} />
+      <span className={`${arm} -bottom-[3px] -right-[3px] border-b-[3px] border-r-[3px]`} />
+    </>
+  );
+}
+
+function InvestigationActionBar({ activeIndex, onHoverIndex, onSelect, onMouseEnter, onMouseLeave }) {
+  return (
+    <div
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      className="ace-ui fixed inset-x-0 bottom-4 sm:bottom-6 z-30 px-3 sm:px-6 pointer-events-none flex items-center justify-center"
+    >
+      <div className="pointer-events-auto w-full max-w-5xl rounded-xl border-2 border-[#1597bd]/85 bg-gradient-to-b from-[#0b1320]/92 to-[#060b14]/95 shadow-[0_14px_34px_rgba(0,0,0,0.82)] px-4 sm:px-8 py-3 sm:py-4">
+        <div
+          role="group"
+          aria-label="Investigation actions"
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-5 w-full"
+        >
+          {INVESTIGATION_ACTIONS.map((action, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={action.id}
+                type="button"
+                onMouseEnter={() => onHoverIndex(idx)}
+                onFocus={() => onHoverIndex(idx)}
+                onClick={() => onSelect(action.id)}
+                className={`relative h-10 sm:h-12 rounded-[2px] border transition-colors cursor-pointer flex items-center justify-center text-sm sm:text-lg font-semibold tracking-wide ${
+                  isActive
+                    ? "bg-gradient-to-b from-[#2f86b7] to-[#1d638c] border-[#8ce3ff] text-white shadow-[0_0_18px_rgba(56,189,248,0.35)]"
+                    : "bg-gradient-to-b from-[#23678e] to-[#154866] border-[#5ba8c9]/65 text-slate-100 hover:from-[#2b7aa8] hover:to-[#1a587a]"
+                }`}
+              >
+                {isActive && <CommandBrackets />}
+                <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]">{action.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function DoubleChevron({ dir = "left" }) {
   return (
     <svg
@@ -400,21 +530,52 @@ function SpeakerTag({ name }) {
   );
 }
 
-function ItemPreview({ item, imgClass = "max-h-36 max-w-36" }) {
-  const [failed, setFailed] = useState(false);
+function ItemPreview({ item, imgClass = "max-h-36 max-w-36", stacked = false }) {
+  const [failedMap, setFailedMap] = useState({});
 
   useEffect(() => {
-    setFailed(false);
-  }, [item?.id, item?.image]);
+    setFailedMap({});
+  }, [item?.id, item?.image, item?.images]);
 
   if (!item) return null;
 
-  if (!failed && item.image) {
+  if (stacked && Array.isArray(item.images) && item.images.length > 0) {
+    const validImages = item.images.filter((src) => !failedMap[src]);
+    if (validImages.length > 0) {
+      const total = validImages.length;
+      return (
+        <div className="relative w-full h-full flex items-center justify-center">
+          {validImages.map((src, i) => {
+            const isFront = i === 0;
+            const zIndex = total - i;
+            const xPct = isFront ? -7 : 8;
+            const yPct = isFront ? -9 : 11;
+            return (
+              <img
+                key={src}
+                src={src}
+                alt={`${item.title} ${i + 1}`}
+                onError={() => setFailedMap((prev) => ({ ...prev, [src]: true }))}
+                style={{
+                  zIndex,
+                  transform: `translate3d(${xPct}%, ${yPct}%, 0)`,
+                }}
+                className="absolute max-h-[64%] w-auto max-w-[88%] object-contain select-none pointer-events-none drop-shadow-[0_10px_18px_rgba(0,0,0,0.38)]"
+              />
+            );
+          })}
+        </div>
+      );
+    }
+  }
+
+  const primarySrc = item.image;
+  if (primarySrc && !failedMap[primarySrc]) {
     return (
       <img
-        src={item.image}
+        src={primarySrc}
         alt={item.title}
-        onError={() => setFailed(true)}
+        onError={() => setFailedMap((prev) => ({ ...prev, [primarySrc]: true }))}
         className={`${imgClass} object-contain select-none pointer-events-none drop-shadow`}
       />
     );
@@ -469,6 +630,39 @@ function TypewriterText({ text, isMuted, onComplete, onTypingChange, skipRef }) 
   return <span>{displayed}</span>;
 }
 
+function RoomHotspot({ prop, blocked, isHovered, onHover, onLeave, onInteract }) {
+  return (
+    <div
+      style={prop.style}
+      onMouseEnter={() => {
+        if (blocked) return;
+        onHover(prop.id);
+      }}
+      onMouseLeave={onLeave}
+      className={`absolute ${blocked ? "pointer-events-none" : "pointer-events-auto"}`}
+    >
+      {!blocked && isHovered && (
+        <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
+          {prop.label}
+        </div>
+      )}
+
+      <button
+        type="button"
+        disabled={blocked}
+        tabIndex={blocked ? -1 : 0}
+        onClick={() => onInteract(prop)}
+        className={`w-full h-full block rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
+          !blocked && isHovered
+            ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
+            : ""
+        }`}
+        aria-label={prop.label}
+      />
+    </div>
+  );
+}
+
 // --- MAIN COMPONENT ---
 export default function AcePortfolio() {
   const [isMuted, setIsMuted] = useState(false);
@@ -488,6 +682,9 @@ export default function AcePortfolio() {
   const [showEvidenceSlide, setShowEvidenceSlide] = useState(false);
 
   const [scriptQueue, setScriptQueue] = useState(INTRO_SCRIPT);
+  const [hasSeenIntro, setHasSeenIntro] = useState(false);
+  const [activeCommandIndex, setActiveCommandIndex] = useState(0);
+  const [moveSpotIndex, setMoveSpotIndex] = useState(0);
   const [lineIdx, setLineIdx] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
   const [afterDialogueAction, setAfterDialogueAction] = useState(null);
@@ -499,6 +696,7 @@ export default function AcePortfolio() {
 
   const evidenceItems = [
     ...BASE_EVIDENCE_ITEMS,
+    ...(unlockedObjects.includes(ACE_PORTFOLIO_DESK.id) ? [ACE_PORTFOLIO_EVIDENCE] : []),
     ...(unlockedObjects.includes(CERT_WALL.id) ? [CERT_WALL.evidence] : []),
     ...(unlockedObjects.includes(JAP_CERT_WALL.id) ? [JAP_CERT_WALL.evidence] : []),
   ];
@@ -514,6 +712,7 @@ export default function AcePortfolio() {
     !isCertOpen &&
     (isTyping || hasMoreLines || Boolean(pendingEvidenceReveal));
   const isOverlayActive = isRecordOpen || isContactOpen || isCertOpen || showEvidenceSlide;
+  const showCommandBar = hasSeenIntro && isDialogueHidden && !isOverlayActive;
   const hotspotsBlocked = !isDialogueHidden || isOverlayActive || hasUnreadDialogue;
   const activeList = recordTab === "evidence" ? evidenceItems : PROFILE_ITEMS;
   const selectedItem = activeList[selectedIndex] || activeList[0];
@@ -558,6 +757,47 @@ export default function AcePortfolio() {
     setAfterDialogueAction(() => onFinish);
   };
 
+  const handleInvestigationAction = (actionId) => {
+    playSfx();
+    if (actionId === "examine") {
+      playScript([
+        {
+          speaker: "Phoenix",
+          sprite: "normal",
+          text: "Hover over the framed certificates, the desk binder, the typewriter, windows, or bookshelves to inspect them."
+        }
+      ]);
+      return;
+    }
+
+    if (actionId === "move") {
+      const spots = [
+        { name: "Office Wall", note: "Both framed certificates and the JLPT N5 recess are in view." },
+        { name: "Counsel Desk", note: "The Ace Courtroom Engine binder and typewriter sit right here." },
+        { name: "Window & Door", note: "Afternoon light streams across the floor beside the hallway door." },
+      ];
+      const spot = spots[moveSpotIndex % spots.length];
+      setMoveSpotIndex((prev) => prev + 1);
+      playScript([
+        { speaker: "Phoenix", sprite: "normal", text: `Shifting focus to ${spot.name}. ${spot.note}` }
+      ]);
+      return;
+    }
+
+    if (actionId === "talk") {
+      playScript([
+        { speaker: "Phoenix", sprite: "smiling", text: "Every project in the Court Record has a story behind its build." },
+        { speaker: "Phoenix", sprite: "normal", text: "Check an item inside the Court Record to hear my notes on it." }
+      ]);
+      return;
+    }
+
+    if (actionId === "present") {
+      setRecordTab("evidence");
+      setIsRecordOpen(true);
+    }
+  };
+
   // Auto-show the slide-in evidence card at the end of the final dialogue line
   useEffect(() => {
     if (pendingEvidenceReveal && !isTyping && !hasMoreLines && !showEvidenceSlide) {
@@ -580,6 +820,7 @@ export default function AcePortfolio() {
       setAfterDialogueAction(null);
       action();
     } else {
+      setHasSeenIntro(true);
       setScriptQueue(null);
       setLineIdx(0);
     }
@@ -603,6 +844,7 @@ export default function AcePortfolio() {
       action();
     } else {
       playSfx();
+      setHasSeenIntro(true);
       setScriptQueue(null);
       setLineIdx(0);
     }
@@ -632,22 +874,28 @@ export default function AcePortfolio() {
     }
   };
 
-  const handleInteractTypewriter = () => {
+  const handleInteractAceDesk = () => {
     if (hotspotsBlocked) return;
-    if (!isMuted) {
-      if (blipSound.playing()) blipSound.stop();
-      blipSound.play();
+    playSfx();
+    const alreadyUnlocked = unlockedObjects.includes(ACE_PORTFOLIO_DESK.id);
+    if (!alreadyUnlocked) {
+      setUnlockedObjects((prev) => [...prev, ACE_PORTFOLIO_DESK.id]);
+      playScript(ACE_PORTFOLIO_DESK.dialogue, null, ACE_PORTFOLIO_EVIDENCE);
+    } else {
+      setRecordTab("evidence");
+      const nextIdx = evidenceItems.findIndex((item) => item.id === "ace_portfolio");
+      if (nextIdx >= 0) setSelectedIndex(nextIdx);
+      setIsRecordOpen(true);
     }
-    playScript(TYPEWRITER_OBJECT.dialogue);
   };
 
-  const handleInteractWindow = () => {
+  const handleInteractProp = (prop) => {
     if (hotspotsBlocked) return;
     if (!isMuted) {
       if (blipSound.playing()) blipSound.stop();
       blipSound.play();
     }
-    playScript(WINDOW_OBJECT.dialogue);
+    playScript(prop.dialogue);
   };
 
   const handleCheckItem = (item) => {
@@ -742,6 +990,22 @@ export default function AcePortfolio() {
         } else if (e.key === "e" || e.key === "E") {
           handleCheckItem(selectedItem);
         }
+      } else if (showCommandBar) {
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          e.preventDefault();
+          playSfx();
+          setActiveCommandIndex((prev) => (prev + 1) % INVESTIGATION_ACTIONS.length);
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          e.preventDefault();
+          playSfx();
+          setActiveCommandIndex(
+            (prev) => (prev - 1 + INVESTIGATION_ACTIONS.length) % INVESTIGATION_ACTIONS.length
+          );
+        } else if (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") {
+          const idx = Number(e.key) - 1;
+          setActiveCommandIndex(idx);
+          handleInvestigationAction(INVESTIGATION_ACTIONS[idx].id);
+        }
       }
     };
 
@@ -756,6 +1020,7 @@ export default function AcePortfolio() {
     hasNextText,
     hasUnreadDialogue,
     isDialogueOpen,
+    showCommandBar,
     showEvidenceSlide,
     pendingEvidenceReveal,
     isTyping,
@@ -889,12 +1154,31 @@ export default function AcePortfolio() {
             isOverlayActive ? "opacity-85" : "opacity-100"
           }`}
         >
-          {/* TYPEWRITER (INTERACT ONLY — NOT ADDED TO COURT RECORD) */}
+          {/* DESK & ROOM PROPS (INTERACT ONLY — NOT ADDED TO COURT RECORD) */}
+          {[TYPEWRITER_OBJECT, ...WINDOW_OBJECTS, DOOR_OBJECT, ...BOOKSHELF_OBJECTS].map((prop) => (
+            <RoomHotspot
+              key={prop.id}
+              prop={prop}
+              blocked={hotspotsBlocked}
+              isHovered={!hotspotsBlocked && hoveredObject === prop.id}
+              onHover={(id) => {
+                setHoveredObject(id);
+                setHideCursorSprite(true);
+              }}
+              onLeave={() => {
+                setHoveredObject(null);
+                setHideCursorSprite(false);
+              }}
+              onInteract={handleInteractProp}
+            />
+          ))}
+
+          {/* ACE PORTFOLIO BINDER ON DESK (ADDED TO COURT RECORD AFTER INTERACTING) */}
           <div
-            style={TYPEWRITER_OBJECT.style}
+            style={ACE_PORTFOLIO_DESK.style}
             onMouseEnter={() => {
               if (hotspotsBlocked) return;
-              setHoveredObject(TYPEWRITER_OBJECT.id);
+              setHoveredObject(ACE_PORTFOLIO_DESK.id);
               setHideCursorSprite(true);
             }}
             onMouseLeave={() => {
@@ -903,9 +1187,10 @@ export default function AcePortfolio() {
             }}
             className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
           >
-            {!hotspotsBlocked && hoveredObject === TYPEWRITER_OBJECT.id && (
+            {!hotspotsBlocked && hoveredObject === ACE_PORTFOLIO_DESK.id && (
               <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
-                {TYPEWRITER_OBJECT.label}
+                {ACE_PORTFOLIO_DESK.label}
+                {unlockedObjects.includes(ACE_PORTFOLIO_DESK.id) ? " • RECORD" : " +RECORD"}
               </div>
             )}
 
@@ -913,48 +1198,20 @@ export default function AcePortfolio() {
               type="button"
               disabled={hotspotsBlocked}
               tabIndex={hotspotsBlocked ? -1 : 0}
-              onClick={handleInteractTypewriter}
-              className={`w-full h-full block rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
-                !hotspotsBlocked && hoveredObject === TYPEWRITER_OBJECT.id
-                  ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
+              onClick={handleInteractAceDesk}
+              className={`w-full h-full block overflow-hidden rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
+                !hotspotsBlocked && hoveredObject === ACE_PORTFOLIO_DESK.id
+                  ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.4)]"
                   : ""
               }`}
-              aria-label={TYPEWRITER_OBJECT.label}
-            />
-          </div>
-
-          {/* OFFICE WINDOW (INTERACT ONLY — NOT ADDED TO COURT RECORD) */}
-          <div
-            style={WINDOW_OBJECT.style}
-            onMouseEnter={() => {
-              if (hotspotsBlocked) return;
-              setHoveredObject(WINDOW_OBJECT.id);
-              setHideCursorSprite(true);
-            }}
-            onMouseLeave={() => {
-              setHoveredObject(null);
-              setHideCursorSprite(false);
-            }}
-            className={`absolute ${hotspotsBlocked ? "pointer-events-none" : "pointer-events-auto"}`}
-          >
-            {!hotspotsBlocked && hoveredObject === WINDOW_OBJECT.id && (
-              <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 px-2.5 py-0.5 rounded bg-slate-950/95 border border-amber-400/70 text-[11px] font-mono font-bold text-amber-200 whitespace-nowrap shadow-lg">
-                {WINDOW_OBJECT.label}
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={hotspotsBlocked}
-              tabIndex={hotspotsBlocked ? -1 : 0}
-              onClick={handleInteractWindow}
-              className={`w-full h-full block rounded cursor-pointer focus:outline-none transition-opacity duration-150 ${
-                !hotspotsBlocked && hoveredObject === WINDOW_OBJECT.id
-                  ? "ring-2 ring-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.35)]"
-                  : ""
-              }`}
-              aria-label={WINDOW_OBJECT.label}
-            />
+              aria-label={ACE_PORTFOLIO_DESK.label}
+            >
+              <img
+                src={ACE_PORTFOLIO_DESK.image}
+                alt={ACE_PORTFOLIO_DESK.label}
+                className="w-full h-full object-contain pointer-events-none select-none drop-shadow"
+              />
+            </button>
           </div>
 
           {/* JLPT N5 WALL CERTIFICATE (CIRCLED BOOKSHELF RECESS) */}
@@ -1136,10 +1393,11 @@ export default function AcePortfolio() {
             {/* Inner card */}
             <div className="bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8">
-                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md min-h-[160px] sm:min-h-[220px] flex items-center justify-center p-4">
+                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md min-h-[160px] sm:min-h-[220px] flex items-center justify-center p-2">
                   <ItemPreview
                     item={pendingEvidenceReveal}
                     imgClass="max-h-40 sm:max-h-52 max-w-full"
+                    stacked
                   />
                 </div>
 
@@ -1209,8 +1467,8 @@ export default function AcePortfolio() {
             {/* Inner card */}
             <div className="flex-1 min-h-0 flex flex-col justify-between bg-gradient-to-b from-[#eef4f9] to-white border-2 border-[#22b8cf] m-3 sm:m-4 p-4 sm:p-7 rounded-[3px]">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 mb-5 min-h-0">
-                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md h-[165px] sm:h-[250px] flex items-center justify-center p-4 overflow-hidden">
-                  <ItemPreview item={selectedItem} imgClass="max-h-40 sm:max-h-56 max-w-full" />
+                <div className="sm:col-span-4 bg-[#dde4ed] border-2 border-[#b4bfcc] rounded-md h-[165px] sm:h-[250px] flex items-center justify-center p-2 overflow-hidden">
+                  <ItemPreview item={selectedItem} imgClass="max-h-40 sm:max-h-56 max-w-full" stacked />
                 </div>
 
                 <div className="sm:col-span-8 flex flex-col min-w-0">
@@ -1448,6 +1706,17 @@ export default function AcePortfolio() {
             <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-28 sm:w-32 h-1.5 rounded-t bg-slate-600/70" />
           </div>
         </footer>
+      )}
+
+      {/* POST-INTRO INVESTIGATION ACTION BAR */}
+      {showCommandBar && (
+        <InvestigationActionBar
+          activeIndex={activeCommandIndex}
+          onHoverIndex={setActiveCommandIndex}
+          onSelect={handleInvestigationAction}
+          onMouseEnter={() => setHideCursorSprite(true)}
+          onMouseLeave={() => setHideCursorSprite(false)}
+        />
       )}
 
       {/* CONTACT MODAL */}
