@@ -148,9 +148,9 @@ const WINDOW_OBJECTS = [
     id: "window_left",
     label: "Office Window",
     style: {
-      left: "8.5%",
+      left: "10.6%",
       top: "29%",
-      width: "14%",
+      width: "5%",
       height: "37%",
     },
     dialogue: [
@@ -217,7 +217,7 @@ const BASE_EVIDENCE_ITEMS = [
   {
     id: "badge",
     title: "Programmer's Badge",
-    image: "/Evidence/badge.png",
+    image: "/Evidence/badge.webp",
     fallbackIcon: "🏅",
     summary: "My prized programmer's badge. It proves my credentials as a dedicated software and full-stack developer.",
     specs: "Certified: Full-Stack & Systems Development\nStack: React, Node.js, C, Python, Java",
@@ -267,7 +267,7 @@ const PROFILE_ITEMS = [
   {
     id: "profile_contact",
     title: "Direct Inquiry & Retainer",
-    image: "/Evidence/badge.png",
+    image: "/Evidence/badge.webp",
     fallbackIcon: "✉️",
     summary: "Open to software engineering internships, collaborative builds, and project inquiries.",
     specs: "Action: Open Contact Form\nChannels: GitHub, LinkedIn, Direct Brief",
@@ -302,7 +302,7 @@ const SLOT_COUNT = 8;
 const CURSOR_SIZE = 52;
 const TOTAL_RECORD_CLUES = 3;
 
-// --- THEME: fonts, dialogue height, custom scrollbar, desktop cursor, slide animation ---
+// --- THEME: fonts, dialogue height, custom scrollbar, desktop cursor, animations ---
 const ACE_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&family=Share+Tech+Mono&display=swap');
 
@@ -320,8 +320,74 @@ const ACE_CSS = `
   }
 }
 
+@keyframes aceCommandPopup {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes aceCommandFadeOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.95);
+  }
+}
+
+@keyframes aceDialogueFade {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes aceDialogueFadeOut {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+
 .ace-slide-in {
   animation: aceEvidenceSlideIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ace-command-popup {
+  animation: aceCommandPopup 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ace-command-fade-out {
+  animation: aceCommandFadeOut 0.2s ease-in both;
+  pointer-events: none;
+}
+
+.ace-dialogue-fade {
+  animation: aceDialogueFade 0.24s ease-out both;
+}
+
+.ace-dialogue-fade-out {
+  animation: aceDialogueFadeOut 0.2s ease-in both;
+  pointer-events: none;
 }
 
 @media (min-width: 1024px) and (pointer: fine) {
@@ -369,8 +435,33 @@ const ACE_CSS = `
 }
 `;
 
+function useExitTransition(isOpen, durationMs = 200) {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isExiting, setIsExiting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShouldRender(true);
+      setIsExiting(false);
+      return;
+    }
+    if (!shouldRender) return;
+
+    setIsExiting(true);
+    const timer = setTimeout(() => {
+      setIsExiting(false);
+      setShouldRender(false);
+    }, durationMs);
+
+    return () => clearTimeout(timer);
+  }, [isOpen, shouldRender, durationMs]);
+
+  return { shouldRender, isExiting };
+}
+
 function DesktopCursorSprite({ hidden }) {
   const [state, setState] = useState({ x: -200, y: -200, visible: false, enabled: false });
+  const lastPosRef = useRef({ x: -200, y: -200, hasMoved: false });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px) and (pointer: fine)");
@@ -392,7 +483,15 @@ function DesktopCursorSprite({ hidden }) {
     const onPointerMove = (e) => {
       if (!mq.matches || e.pointerType !== "mouse") return;
       const { x, y } = clampPos(e.clientX, e.clientY);
+      lastPosRef.current = { x, y, hasMoved: true };
       setState({ x, y, visible: true, enabled: true });
+    };
+
+    const onPointerDown = (e) => {
+      if (!mq.matches || e.pointerType !== "mouse") return;
+      const { x, y } = clampPos(e.clientX, e.clientY);
+      lastPosRef.current = { x, y, hasMoved: true };
+      setState((prev) => ({ ...prev, x, y, enabled: true }));
     };
 
     const onPointerLeave = () => {
@@ -404,16 +503,29 @@ function DesktopCursorSprite({ hidden }) {
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointerleave", onPointerLeave);
     window.addEventListener("blur", onWindowBlur);
 
     return () => {
       mq.removeEventListener("change", syncEnabled);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("blur", onWindowBlur);
     };
   }, []);
+
+  useEffect(() => {
+    if (!hidden && state.enabled && lastPosRef.current.hasMoved) {
+      setState((prev) => ({
+        ...prev,
+        x: lastPosRef.current.x,
+        y: lastPosRef.current.y,
+        visible: true,
+      }));
+    }
+  }, [hidden, state.enabled]);
 
   if (!state.enabled || hidden || !state.visible) return null;
 
@@ -456,14 +568,27 @@ function CommandBrackets() {
   );
 }
 
-function InvestigationActionBar({ activeIndex, onHoverIndex, onSelect, onMouseEnter, onMouseLeave }) {
+function InvestigationActionBar({
+  activeIndex,
+  onHoverIndex,
+  onSelect,
+  onMouseEnter,
+  onMouseLeave,
+  isExiting = false,
+}) {
   return (
     <div
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className="ace-ui fixed inset-x-0 bottom-4 sm:bottom-6 z-30 px-3 sm:px-6 pointer-events-none flex items-center justify-center"
+      className={`ace-ui fixed inset-x-0 bottom-4 sm:bottom-6 z-30 px-3 sm:px-6 flex items-center justify-center ${
+        isExiting ? "ace-command-fade-out pointer-events-none" : "pointer-events-none"
+      }`}
     >
-      <div className="pointer-events-auto w-full max-w-5xl rounded-xl border-2 border-[#1597bd]/85 bg-gradient-to-b from-[#0b1320]/92 to-[#060b14]/95 shadow-[0_14px_34px_rgba(0,0,0,0.82)] px-4 sm:px-8 py-3 sm:py-4">
+      <div
+        className={`${
+          isExiting ? "" : "pointer-events-auto ace-command-popup"
+        } w-full max-w-5xl rounded-xl border-2 border-[#1597bd]/85 bg-gradient-to-b from-[#0b1320]/92 to-[#060b14]/95 shadow-[0_14px_34px_rgba(0,0,0,0.82)] px-4 sm:px-8 py-3 sm:py-4`}
+      >
         <div
           role="group"
           aria-label="Investigation actions"
@@ -682,8 +807,10 @@ export default function AcePortfolio() {
   const [showEvidenceSlide, setShowEvidenceSlide] = useState(false);
 
   const [scriptQueue, setScriptQueue] = useState(INTRO_SCRIPT);
+  const [scriptInstanceId, setScriptInstanceId] = useState(0);
   const [hasSeenIntro, setHasSeenIntro] = useState(false);
   const [activeCommandIndex, setActiveCommandIndex] = useState(0);
+  const [isExamineMode, setIsExamineMode] = useState(false);
   const [moveSpotIndex, setMoveSpotIndex] = useState(0);
   const [lineIdx, setLineIdx] = useState(0);
   const [isTyping, setIsTyping] = useState(false);
@@ -712,15 +839,32 @@ export default function AcePortfolio() {
     !isCertOpen &&
     (isTyping || hasMoreLines || Boolean(pendingEvidenceReveal));
   const isOverlayActive = isRecordOpen || isContactOpen || isCertOpen || showEvidenceSlide;
-  const showCommandBar = hasSeenIntro && isDialogueHidden && !isOverlayActive;
-  const hotspotsBlocked = !isDialogueHidden || isOverlayActive || hasUnreadDialogue;
+  const canShowCommandBar = hasSeenIntro && isDialogueHidden && !isOverlayActive;
+  const showCommandBar = canShowCommandBar && !isExamineMode;
+  const hotspotsBlocked =
+    !isDialogueHidden || isOverlayActive || hasUnreadDialogue || (canShowCommandBar && !isExamineMode);
   const activeList = recordTab === "evidence" ? evidenceItems : PROFILE_ITEMS;
   const selectedItem = activeList[selectedIndex] || activeList[0];
   const activeCert = CERT_EXHIBITS[certSlideIndex] || CERT_EXHIBITS[0];
-  const useNativeCursor = hideCursorSprite || isOverlayActive;
+  const useNativeCursor =
+    hideCursorSprite ||
+    isDialogueOpen ||
+    isOverlayActive ||
+    (canShowCommandBar && !isExamineMode);
+
+  const dialogueTransition = useExitTransition(Boolean(isDialogueOpen && currentLine), 200);
+  const commandBarTransition = useExitTransition(showCommandBar, 200);
 
   const playSfx = () => {
     if (!isMuted) selectSound.play();
+  };
+
+  const exitExamineMode = () => {
+    if (!isExamineMode) return;
+    playSfx();
+    setIsExamineMode(false);
+    setHoveredObject(null);
+    setHideCursorSprite(false);
   };
 
   const openCertModal = (initialIndex = 0) => {
@@ -753,6 +897,7 @@ export default function AcePortfolio() {
     setPendingEvidenceReveal(revealEvidence);
     setShowEvidenceSlide(false);
     setScriptQueue(lines);
+    setScriptInstanceId((prev) => prev + 1);
     setLineIdx(0);
     setAfterDialogueAction(() => onFinish);
   };
@@ -760,13 +905,9 @@ export default function AcePortfolio() {
   const handleInvestigationAction = (actionId) => {
     playSfx();
     if (actionId === "examine") {
-      playScript([
-        {
-          speaker: "Phoenix",
-          sprite: "normal",
-          text: "Hover over the framed certificates, the desk binder, the typewriter, windows, or bookshelves to inspect them."
-        }
-      ]);
+      setHideCursorSprite(false);
+      setIsExamineMode(true);
+      setHoveredObject(null);
       return;
     }
 
@@ -848,6 +989,12 @@ export default function AcePortfolio() {
       setScriptQueue(null);
       setLineIdx(0);
     }
+  };
+
+  const handleStageClick = (e) => {
+    if (!isDialogueOpen || isOverlayActive) return;
+    if (e.target.closest("a, button, input, textarea, select, label")) return;
+    advanceDialogue();
   };
 
   const handleInteractApexCert = () => {
@@ -938,9 +1085,17 @@ export default function AcePortfolio() {
           dismissEvidenceSlide();
           return;
         }
+        setIsExamineMode(false);
         setIsRecordOpen(false);
         setIsContactOpen(false);
         setIsCertOpen(false);
+        return;
+      }
+
+      if (e.key === "q" || e.key === "Q") {
+        e.preventDefault();
+        playSfx();
+        setIsRecordOpen((prev) => !prev);
         return;
       }
 
@@ -968,11 +1123,7 @@ export default function AcePortfolio() {
         return;
       }
 
-      if (e.key === "q" || e.key === "Q") {
-        e.preventDefault();
-        playSfx();
-        setIsRecordOpen((prev) => !prev);
-      } else if (isCertOpen) {
+      if (isCertOpen) {
         if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
           stepCertSlide(1);
         } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
@@ -1021,6 +1172,7 @@ export default function AcePortfolio() {
     hasUnreadDialogue,
     isDialogueOpen,
     showCommandBar,
+    isExamineMode,
     showEvidenceSlide,
     pendingEvidenceReveal,
     isTyping,
@@ -1078,17 +1230,15 @@ export default function AcePortfolio() {
         </div>
       )}
 
-      {/* TOP BAR */}
+      {/* TOP BAR (ALWAYS INTERACTIVE) */}
       <header
         onMouseEnter={() => setHideCursorSprite(true)}
         onMouseLeave={() => setHideCursorSprite(false)}
-        className={`relative h-14 shrink-0 bg-slate-950/95 border-b border-cyan-500/30 px-4 sm:px-6 flex items-center justify-between z-30 ${
-          !isDialogueHidden ? "pointer-events-none opacity-60" : ""
-        }`}
+        className="relative h-14 shrink-0 bg-slate-950/95 border-b border-cyan-500/30 px-4 sm:px-6 flex items-center justify-between z-30"
       >
         <div className="flex items-center gap-3">
           <img
-            src="/Evidence/badge.png"
+            src="/Evidence/badge.webp"
             alt="Badge"
             onError={(e) => {
               e.currentTarget.style.display = "none";
@@ -1108,10 +1258,9 @@ export default function AcePortfolio() {
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            disabled={!isDialogueHidden}
             onClick={() => {
               playSfx();
-              setIsRecordOpen(true);
+              setIsRecordOpen((prev) => !prev);
             }}
             className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs sm:text-sm cursor-pointer flex items-center gap-1.5"
           >
@@ -1123,7 +1272,6 @@ export default function AcePortfolio() {
 
           <button
             type="button"
-            disabled={!isDialogueHidden}
             onClick={() => {
               playSfx();
               setContactSent(false);
@@ -1136,8 +1284,7 @@ export default function AcePortfolio() {
 
           <button
             type="button"
-            disabled={!isDialogueHidden}
-            onClick={() => setIsMuted(!isMuted)}
+            onClick={() => setIsMuted((prev) => !prev)}
             className="w-8 h-8 rounded bg-slate-900 border border-slate-700 flex items-center justify-center text-sm hover:border-amber-400 cursor-pointer"
             title={isMuted ? "Unmute" : "Mute"}
           >
@@ -1147,7 +1294,12 @@ export default function AcePortfolio() {
       </header>
 
       {/* LAW OFFICE STAGE */}
-      <main className="flex-1 relative flex flex-col justify-between z-10">
+      <main
+        onClick={handleStageClick}
+        className={`flex-1 relative flex flex-col justify-between z-10 ${
+          isDialogueOpen && !isOverlayActive ? "cursor-pointer" : ""
+        }`}
+      >
         {/* WALL CERTIFICATES & ROOM PROPS (STAY MOUNTED OVERLAYS) */}
         <div
           className={`fixed inset-x-0 top-14 bottom-[var(--dlg-h)] z-10 pointer-events-none transition-opacity duration-150 ${
@@ -1163,7 +1315,7 @@ export default function AcePortfolio() {
               isHovered={!hotspotsBlocked && hoveredObject === prop.id}
               onHover={(id) => {
                 setHoveredObject(id);
-                setHideCursorSprite(true);
+                setHideCursorSprite(false);
               }}
               onLeave={() => {
                 setHoveredObject(null);
@@ -1179,7 +1331,7 @@ export default function AcePortfolio() {
             onMouseEnter={() => {
               if (hotspotsBlocked) return;
               setHoveredObject(ACE_PORTFOLIO_DESK.id);
-              setHideCursorSprite(true);
+              setHideCursorSprite(false);
             }}
             onMouseLeave={() => {
               setHoveredObject(null);
@@ -1220,7 +1372,7 @@ export default function AcePortfolio() {
             onMouseEnter={() => {
               if (hotspotsBlocked) return;
               setHoveredObject(JAP_CERT_WALL.id);
-              setHideCursorSprite(true);
+              setHideCursorSprite(false);
             }}
             onMouseLeave={() => {
               setHoveredObject(null);
@@ -1259,7 +1411,7 @@ export default function AcePortfolio() {
             onMouseEnter={() => {
               if (hotspotsBlocked) return;
               setHoveredObject(CERT_WALL.id);
-              setHideCursorSprite(true);
+              setHideCursorSprite(false);
             }}
             onMouseLeave={() => {
               setHoveredObject(null);
@@ -1298,68 +1450,32 @@ export default function AcePortfolio() {
           </div>
         </div>
 
-        {/* TOP STAGE OVERLAY: DOSSIER LINKS */}
-        <div className="absolute top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-start justify-between pointer-events-none">
-          <div
-            onMouseEnter={() => setHideCursorSprite(true)}
-            onMouseLeave={() => setHideCursorSprite(false)}
-            className={`bg-slate-950/80 border border-cyan-500/40 backdrop-blur-md rounded-lg px-3.5 py-2.5 shadow-xl ${
-              !isDialogueHidden ? "pointer-events-none opacity-60" : "pointer-events-auto"
-            }`}
-          >
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1">
-              Connections
-            </p>
-            <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold">
-              <a
-                href="https://github.com/SKA-2007"
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={!isDialogueHidden ? -1 : 0}
-                onClick={(e) => {
-                  if (!isDialogueHidden) e.preventDefault();
-                }}
-                className="hover:text-amber-400 transition-colors"
-              >
-                GitHub ↗
-              </a>
-              <span className="text-slate-700">|</span>
-              <a
-                href="https://www.linkedin.com/in/shreesh-kirubanandhan-a-563b6a328"
-                target="_blank"
-                rel="noreferrer"
-                tabIndex={!isDialogueHidden ? -1 : 0}
-                onClick={(e) => {
-                  if (!isDialogueHidden) e.preventDefault();
-                }}
-                className="hover:text-amber-400 transition-colors"
-              >
-                LinkedIn ↗
-              </a>
-              <span className="text-slate-700">|</span>
-              <button
-                type="button"
-                disabled={!isDialogueHidden}
-                onClick={() => {
-                  playSfx();
-                  setIsContactOpen(true);
-                }}
-                className="hover:text-amber-400 transition-colors cursor-pointer"
-              >
-                Contact
-              </button>
-            </div>
+        {/* TOP STAGE OVERLAY: EXIT EXAMINE */}
+        {canShowCommandBar && isExamineMode && (
+          <div className="absolute top-0 left-0 right-0 z-20 p-3 sm:p-5 flex items-start justify-end gap-3 pointer-events-none">
+            <button
+              type="button"
+              onClick={exitExamineMode}
+              onMouseEnter={() => setHideCursorSprite(true)}
+              onMouseLeave={() => setHideCursorSprite(false)}
+              className="pointer-events-auto ace-ui px-3.5 py-2 rounded-lg bg-slate-950/90 hover:bg-slate-900 border-2 border-amber-400/80 text-amber-300 font-mono text-xs sm:text-sm font-bold shadow-xl cursor-pointer transition-colors flex items-center gap-2"
+            >
+              <span>✕ EXIT EXAMINE</span>
+              <span className="text-[10px] text-slate-400 hidden sm:inline">[ESC]</span>
+            </button>
           </div>
-        </div>
+        )}
 
-        {/* PHOENIX SPRITE — ALWAYS VISIBLE, CLAMPED INSIDE VIEWPORT */}
+        {/* PHOENIX SPRITE — VISIBLE DURING DIALOGUES & COMMAND BAR (HIDDEN ONLY ON EXAMINE IDLE) */}
         <div
           style={{
             right: "clamp(225px, 8vw, 140px)",
             maxWidth: "calc(100vw - 24px)",
           }}
-          className={`fixed bottom-[calc(var(--dlg-h)_-_10px)] z-20 h-64 sm:h-[22rem] md:h-[29rem] flex items-end justify-end pointer-events-none origin-bottom transition-opacity duration-300 ${
-            !isDialogueOpen || currentLine?.speaker === "Phoenix" ? "opacity-100" : "opacity-35"
+          className={`fixed bottom-[calc(var(--dlg-h)_-_10px)] z-20 h-64 sm:h-[22rem] md:h-[29rem] flex items-end justify-end pointer-events-none origin-bottom ${
+            (isDialogueOpen && currentLine?.speaker === "Phoenix") || (showCommandBar && !isExamineMode)
+              ? "opacity-100"
+              : "opacity-0"
           }`}
         >
           <img
@@ -1663,11 +1779,14 @@ export default function AcePortfolio() {
       )}
 
       {/* BOTTOM DIALOGUE TEXTBOX */}
-      {isDialogueOpen && currentLine && (
+      {dialogueTransition.shouldRender && currentLine && (
         <footer
+          key={`${scriptInstanceId}-${dialogueTransition.isExiting ? "exit" : "enter"}`}
           onMouseEnter={() => setHideCursorSprite(true)}
           onMouseLeave={() => setHideCursorSprite(false)}
-          className="ace-ui relative shrink-0 z-30 h-[var(--dlg-h)] px-3 sm:px-6"
+          className={`ace-ui ${
+            dialogueTransition.isExiting ? "ace-dialogue-fade-out" : "ace-dialogue-fade"
+          } relative shrink-0 z-30 h-[var(--dlg-h)] px-3 sm:px-6`}
         >
           <div
             onClick={advanceDialogue}
@@ -1709,13 +1828,14 @@ export default function AcePortfolio() {
       )}
 
       {/* POST-INTRO INVESTIGATION ACTION BAR */}
-      {showCommandBar && (
+      {commandBarTransition.shouldRender && (
         <InvestigationActionBar
           activeIndex={activeCommandIndex}
           onHoverIndex={setActiveCommandIndex}
           onSelect={handleInvestigationAction}
           onMouseEnter={() => setHideCursorSprite(true)}
           onMouseLeave={() => setHideCursorSprite(false)}
+          isExiting={commandBarTransition.isExiting}
         />
       )}
 
